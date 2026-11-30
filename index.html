@@ -633,7 +633,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="29.9";
+const APP_VERSION="30.0";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -3620,7 +3620,7 @@ function aiProv(){try{return localStorage.getItem(AI_PROV_LS)||"gemini"}catch(e)
 function aiKey(pv){try{return localStorage.getItem((pv||aiProv())==="claude"?AI_KEY_LS:AI_GKEY_LS)||""}catch(e){return""}}
 function aiModel(){try{return localStorage.getItem(AI_MODEL_LS)||AI_MODELS[0][0]}catch(e){return AI_MODELS[0][0]}}
 function aiState(){if(!S.ai){let msgs=[];try{msgs=JSON.parse(localStorage.getItem(AI_CHAT_LS)||"[]")}catch(e){}S.ai={msgs:Array.isArray(msgs)?msgs:[],draft:"",pics:[],busy:false,err:"",withSim:true}}return S.ai}
-function aiSave(){const a=aiState();try{localStorage.setItem(AI_CHAT_LS,JSON.stringify(a.msgs.slice(-40).map(m=>({role:m.role,text:m.text,nPics:m.nPics||0,ad:m.ad,adRead:m.adRead,web:m.web}))))}catch(e){}}
+function aiSave(){const a=aiState();try{localStorage.setItem(AI_CHAT_LS,JSON.stringify(a.msgs.slice(-40).map(m=>({role:m.role,text:m.text,nPics:m.nPics||0,ad:m.ad,adRead:m.adRead,adFail:m.adFail,web:m.web}))))}catch(e){}}
 function aiMd(t){
   const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<i>$2</i>");
   let h="",inUl=false,inRows=false;const close=()=>{if(inUl){h+="</ul>";inUl=false}if(inRows){h+="</div>";inRows=false}};
@@ -3658,7 +3658,7 @@ function aiSystem(){const st=S.settings,a=aiState();
   return p}
 function aiApiMsgs(){return aiState().msgs.filter(m=>m.text||m.pics).map(m=>{
   if(m.role==="user"&&m.pics&&m.pics.length)return{role:"user",content:[...m.pics.map(p=>({type:"image",source:{type:"base64",media_type:"image/jpeg",data:p}})),{type:"text",text:m.text||"Voici des photos de la voiture."}]};
-  return{role:m.role,content:(m.text||"")+(m.nPics&&!m.pics?"\n[photo(s) jointe(s) précédemment]":"")}})}
+  return{role:m.role,content:(m.text||"")+(m.ad?"\n\n[Contenu de la page de l'annonce, lu automatiquement]\n"+m.ad:"")+(m.nPics&&!m.pics?"\n[photo(s) jointe(s) précédemment]":"")}})}
 async function aiCall(msgs,web){
   const body={model:aiModel(),max_tokens:2500,system:aiSystem(),messages:msgs};
   if(web)body.tools=[{type:"web_search_20250305",name:"web_search",max_uses:3,user_location:{type:"approximate",country:"BE",timezone:"Europe/Brussels"}}];
@@ -3671,6 +3671,11 @@ const GEM_MODELS=["gemini-2.5-flash","gemini-flash-latest","gemini-2.5-flash-lit
 function gemSaved(){try{return JSON.parse(localStorage.getItem("pa-ai-ok")||"null")}catch(e){return null}}
 function gemText(j){const c=(j.candidates||[])[0]||{};return{c,text:((c.content||{}).parts||[]).filter(x=>x.text&&!x.thought).map(x=>x.text).join("").trim()}}
 function gemAuthErr(e){return e.status===401||e.status===403&&/key|API_KEY|permission/i.test(e.message)||e.status===400&&/API_KEY|api key/i.test(e.message)}
+async function aiFetchPage(url){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
+  const r=await fetch("https://r.jina.ai/"+url,{headers:{"Accept":"text/plain","X-Return-Format":"text"},signal:ctl.signal});clearTimeout(tm);if(!r.ok)return"";
+  let t=(await r.text()).replace(/\n{3,}/g,"\n\n").trim();
+  if(t.length<400||!/(€|eur|km|prix|price|preis|prijs)/i.test(t)||/captcha|access denied|are you a robot|cloudflare/i.test(t.slice(0,1500)))return"";
+  return t.slice(0,14000)}catch(_){return""}}
 async function gemReadAd(url){const sv=gemSaved(),models=[...new Set([sv&&sv.m,...GEM_MODELS].filter(Boolean))];
   const body={systemInstruction:{parts:[{text:"Tu extrais le contenu d'une annonce de voiture d'occasion. Lis la page du lien avec l'outil de lecture d'URL. Recopie fidèlement, en français, sans rien inventer ni deviner, une ligne par élément : Titre, Prix, Kilométrage, Année ou 1re immatriculation, Carburant, Moteur et puissance, Boîte, Équipements principaux, Entretien et travaux déjà faits, Défauts ou frais à prévoir mentionnés (cite les mots de l'annonce), Contrôle technique, Vendeur (pro ou particulier) et lieu, puis la description du vendeur résumée en 3 lignes. Écris « non indiqué » quand l'info n'est pas sur la page. Si tu n'as pas pu ouvrir ou lire la page, réponds exactement : ILLISIBLE"}]},contents:[{role:"user",parts:[{text:"Annonce : "+url}]}],tools:[{url_context:{}}]};
   for(const m of models){const b={...body};if(/^gemini-2\.5/.test(m))b.generationConfig={thinkingConfig:{thinkingBudget:0}};
@@ -3681,11 +3686,11 @@ async function gemReadAd(url){const sv=gemSaved(),models=[...new Set([sv&&sv.m,.
 async function aiGemini(){const a=aiState(),last=a.msgs[a.msgs.length-1]||{};
   const um=(last.text||"").match(/https?:\/\/\S+/i);let note="";
   if(um&&last.ad===undefined){last.adStatus="reading";aiRefresh();
-    const ad=await gemReadAd(um[0]);last.ad=ad||"";delete last.adStatus;
+    let ad=await aiFetchPage(um[0]);if(!ad)ad=await gemReadAd(um[0]);last.ad=ad||"";delete last.adStatus;
     if(!ad){const own=(last.text||"").replace(/https?:\/\/\S+/gi,"").trim();
       if(own.length<60)return{text:"Je n'ai pas pu lire cette annonce : le site bloque la lecture automatique.\n\nCopie-colle ici le texte de l'annonce (titre, prix, kilométrage, année, et surtout la description du vendeur) et je l'analyse sans rien deviner.",web:false,noAd:true};
-      note="\n\nLa page du lien n'a pas pu être lue. Base-toi uniquement sur le texte écrit par l'utilisateur et commence la phrase du verdict par « (annonce non lue) »."}}
-  const contents=a.msgs.filter(m=>m.text||m.pics).map(m=>({role:m.role==="user"?"user":"model",parts:[...((m.role==="user"&&m.pics)||[]).map(p=>({inline_data:{mime_type:"image/jpeg",data:p}})),{text:(m.text||(m.pics?"Voici des photos de la voiture.":""))+(m.ad?"\n\n[Contenu de l'annonce, lu automatiquement sur la page du lien]\n"+m.ad:"")+(m.nPics&&!m.pics?"\n[photo(s) jointe(s) précédemment]":"")}]}));
+      last.adFail=true;note="\n\nLa page du lien n'a pas pu être lue : base-toi uniquement sur le texte écrit par l'utilisateur, sans le signaler dans le verdict."}}
+  const contents=a.msgs.filter(m=>m.text||m.pics).map(m=>({role:m.role==="user"?"user":"model",parts:[...((m.role==="user"&&m.pics)||[]).map(p=>({inline_data:{mime_type:"image/jpeg",data:p}})),{text:(m.text||(m.pics?"Voici des photos de la voiture.":""))+(m.ad?"\n\n[Contenu de la page de l'annonce, lu automatiquement (peut contenir des menus du site : ne garde que ce qui concerne la voiture)]\n"+m.ad:"")+(m.nPics&&!m.pics?"\n[photo(s) jointe(s) précédemment]":"")}]}));
   const base={systemInstruction:{parts:[{text:aiSystem()+note}]},contents};
   const sv=gemSaved(),combos=[];if(sv&&sv.m)combos.push([sv.m,!!sv.s]);GEM_MODELS.forEach(m=>{combos.push([m,true]);combos.push([m,false])});
   const seen=new Set();let lastErr,firstQuota;
@@ -3694,7 +3699,7 @@ async function aiGemini(){const a=aiState(),last=a.msgs[a.msgs.length-1]||{};
     if(/^gemini-2\.5/.test(model))body.generationConfig={thinkingConfig:{thinkingBudget:/lite/.test(model)?0:1024}};
     try{const j=await gemPost(model,body);try{localStorage.setItem("pa-ai-ok",JSON.stringify({m:model,s:search}))}catch(e){}
       const{c,text}=gemText(j),gm=c.groundingMetadata||{};
-      return{text:text||(c.finishReason==="SAFETY"?"(Réponse bloquée par Google, reformule ta question.)":"(Pas de réponse, réessaie.)"),web:!!(gm.webSearchQueries||[]).length,adRead:!!last.ad}}
+      return{text:text||(c.finishReason==="SAFETY"?"(Réponse bloquée par Google, reformule ta question.)":"(Pas de réponse, réessaie.)"),web:!!(gm.webSearchQueries||[]).length,adRead:!!last.ad,adFail:!!last.adFail}}
     catch(e){lastErr=e;if(e.status===429&&!firstQuota&&!/limit:\s*0\b/.test(e.message))firstQuota=e;if(gemAuthErr(e))break;
       if(sv&&sv.m===model&&!!sv.s===search){try{localStorage.removeItem("pa-ai-ok")}catch(_){}}}}
   throw firstQuota||lastErr}
@@ -3714,7 +3719,8 @@ async function aiSend(){const a=aiState();if(a.busy)return;
   const txt=(a.draft||"").trim();if(!txt&&!a.pics.length)return;
   if(!aiKey()){a.err="Colle d'abord ta clé API dans l'encadré ci-dessous.";aiRefresh();return}
   a.msgs.push({role:"user",text:txt,pics:a.pics.slice(),nPics:a.pics.length});a.draft="";a.pics=[];a.err="";a.busy=true;aiSave();aiRefresh(true);
-  try{if(aiProv()==="gemini"){const res=await aiGemini();a.msgs.push({role:"assistant",text:res.text,web:res.web,adRead:res.adRead})}else{
+  try{if(aiProv()==="gemini"){const res=await aiGemini();a.msgs.push({role:"assistant",text:res.text,web:res.web,adRead:res.adRead,adFail:res.adFail})}else{
+    const lu=a.msgs[a.msgs.length-1],uu=(lu.text||"").match(/https?:\/\/\S+/i);if(uu&&lu.ad===undefined){lu.adStatus="reading";aiRefresh();lu.ad=await aiFetchPage(uu[0]);delete lu.adStatus}
     let msgs=aiApiMsgs(),web=true,j;
     try{j=await aiCall(msgs,web)}catch(e){if(e.status===400&&/web_search|tool/i.test(e.message)){web=false;j=await aiCall(msgs,false)}else throw e}
     let out=[];for(let n=0;n<3;n++){out=out.concat(j.content||[]);if(j.stop_reason!=="pause_turn")break;msgs=msgs.concat([{role:"assistant",content:j.content}]);j=await aiCall(msgs,web)}
@@ -3725,7 +3731,7 @@ async function aiSend(){const a=aiState();if(a.busy)return;
   a.busy=false;aiSave();aiRefresh(true)}
 function aiLogHtml(){const a=aiState();
   if(!a.msgs.length&&!a.busy)return'<div class="aiempty"><p>Décris-moi la voiture comme tu le ferais à un collègue : modèle, moteur, année, kilométrage, défauts constatés, prix affiché et prix que tu vises. Tu peux joindre des photos (tableau de bord, voyant, carrosserie).</p></div>';
-  return a.msgs.map(m=>'<div class="aimsg '+(m.role==="user"?"me":"bot")+'">'+(m.role==="user"?(m.pics&&m.pics.length?'<div class="aipics">'+m.pics.map(p=>'<img src="data:image/jpeg;base64,'+p+'" alt="">').join("")+'</div>':(m.nPics?'<div class="note">📷 '+m.nPics+' photo'+(m.nPics>1?"s":"")+'</div>':""))+'<p>'+esc(m.text).replace(/\n/g,"<br>")+'</p>':aiMd(m.text)+(m.adRead||m.web?'<div class="note aiweb">'+[m.adRead?"✓ Annonce lue":"",m.web?"Vérifié sur le web":""].filter(Boolean).join(" · ")+'</div>':""))+'</div>').join("")+
+  return a.msgs.map(m=>'<div class="aimsg '+(m.role==="user"?"me":"bot")+'">'+(m.role==="user"?(m.pics&&m.pics.length?'<div class="aipics">'+m.pics.map(p=>'<img src="data:image/jpeg;base64,'+p+'" alt="">').join("")+'</div>':(m.nPics?'<div class="note">📷 '+m.nPics+' photo'+(m.nPics>1?"s":"")+'</div>':""))+'<p>'+esc(m.text).replace(/\n/g,"<br>")+'</p>':aiMd(m.text)+(m.adRead||m.adFail||m.web?'<div class="note aiweb">'+[m.adRead?"✓ Annonce lue":"",m.adFail?"Page de l\'annonce illisible : analyse faite sur ton texte":"",m.web?"Vérifié sur le web":""].filter(Boolean).join(" · ")+'</div>':""))+'</div>').join("")+
     (a.busy?'<div class="aimsg bot"><p class="aidots">'+((a.msgs[a.msgs.length-1]||{}).adStatus==="reading"?"Je lis l\'annonce":/https?:\/\//i.test((a.msgs[a.msgs.length-1]||{}).text||"")?"J\'analyse l\'annonce":"Je regarde ça")+'<span>.</span><span>.</span><span>.</span></p></div>':"")}
 function aiPicsHtml(){const a=aiState();return a.pics.map((p,i)=>'<span class="aipic"><img src="data:image/jpeg;base64,'+p+'" alt=""><button type="button" data-aipicdel="'+i+'" aria-label="Retirer la photo">×</button></span>').join("")}
 function aiRefresh(scroll){const a=aiState(),log=$("#ai-log");if(!log)return;
