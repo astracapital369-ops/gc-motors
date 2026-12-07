@@ -658,7 +658,7 @@ header.scrolled .hbar{height:58px}
 <div id="pgwipe" aria-hidden="true"><div class="pgcar"><img src="mark-revline.png" alt=""></div></div>
 <header><div class="wrap hbar">
   <button type="button" class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
-  <a class="logo" href="#top" aria-label="Revline Motor's, accueil"><span class="brandtxt" id="hname"><img class="brandlogo" src="logo-revline.png?v=1" alt="Revline Motor&#39;s"></span></a>
+  <a class="logo" href="#top" aria-label="Revline Motor's, accueil"><span class="brandtxt" id="hname"><img class="brandlogo" src="logo-revline.png?v=2" alt="Revline Motor&#39;s"></span></a>
   <span class="hsp"></span>
   <nav class="tnav tl" aria-label="Menu"><a href="#top" data-nav="home">Accueil</a><a href="#occasions" data-nav="occ">Nos occasions</a><a href="#pourquoi" data-nav="services">Nos services</a></nav>
   <nav class="tnav tr" aria-label="Menu"><a href="#estimation" data-nav="est">Vendre mon véhicule</a><a href="#rendez-vous" data-nav="rdv">Rendez-vous</a><a href="#contact" data-nav="contact">Contact</a></nav>
@@ -773,7 +773,7 @@ const waLink=c=>INFO.whatsapp?"https://wa.me/"+waNum(INFO.whatsapp)+"?text="+enc
 const telLink=()=>INFO.tel?"tel:"+digits(INFO.tel):"#contact";
 const mailLink=c=>INFO.email?"mailto:"+INFO.email+"?subject="+encodeURIComponent(c?"Demande : "+title(c):"Demande d'information")+"&body="+encodeURIComponent(msg(c)):"#contact";
 
-function applyInfo(){if(/gc motor|prime ?auto/i.test(INFO.nom||""))INFO.nom="Revline Motor's";const n=INFO.nom||"Revline Motor's";if(n==="Revline Motor's")$("#hname").innerHTML='<img class="brandlogo" src="logo-revline.png?v=1" alt="Revline Motor&#39;s">';else $("#hname").textContent=n;document.title=n+" · Véhicules d'occasion vérifiés et garantis";
+function applyInfo(){if(/gc motor|prime ?auto/i.test(INFO.nom||""))INFO.nom="Revline Motor's";const n=INFO.nom||"Revline Motor's";if(n==="Revline Motor's")$("#hname").innerHTML='<img class="brandlogo" src="logo-revline.png?v=2" alt="Revline Motor&#39;s">';else $("#hname").textContent=n;document.title=n+" · Véhicules d'occasion vérifiés et garantis";
   document.querySelectorAll(".gmo").forEach(e=>e.textContent=INFO.garantie||12);
   
   const it=(cls,href,ic,lab,val,ext)=>'<a class="ci '+cls+'" href="'+href+'"'+(ext?' target="_blank" rel="noopener"':'')+'><span class="ic">'+ic+'</span><span><small>'+lab+'</small><b>'+esc(val)+'</b></span></a>';

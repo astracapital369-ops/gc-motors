@@ -633,7 +633,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="31.0";
+const APP_VERSION="31.1";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -667,7 +667,7 @@ const LOGO_SRC=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.
 let logoN=0;
 function logo(){const n="g"+(logoN++);return LOGO_SRC.replace(/id="(bg|chrome|blue)"/g,(m,a)=>'id="'+a+n+'"').replace(/url\(#(bg|chrome|blue)\)/g,(m,a)=>"url(#"+a+n+")").replace("<svg ",'<svg aria-hidden="true" ')}
 const WORDMARK='<div class="wm">Revline Motor&#39;s</div>';
-const HLOGO=()=>'<div class="hlogo">'+(entNomV()==="Revline Motor\'s"?'<img class="brandlogo" src="logo-revline.png?v=1" alt="Revline Motor&#39;s">':'<img src="mark-revline.png?v=1" alt="" aria-hidden="true"><span>'+esc(entNomV().toUpperCase())+'</span>')+'</div>';
+const HLOGO=()=>'<div class="hlogo">'+(entNomV()==="Revline Motor\'s"?'<img class="brandlogo" src="logo-revline.png?v=2" alt="Revline Motor&#39;s">':'<img src="mark-revline.png?v=1" alt="" aria-hidden="true"><span>'+esc(entNomV().toUpperCase())+'</span>')+'</div>';
 const NAV=[["tableau","Tableau de bord"],["garage","Garage"],["simulateur","Simulateur"],["agenda","Agenda"],["ventes","Ventes"],["clients","Clients"],["compta","Comptabilité"],["reglages","Réglages"]];
 
 /* ---------- état ---------- */
@@ -1036,7 +1036,7 @@ async function boot(){
 const AUTH_ERR={"auth/invalid-email":"Adresse e-mail invalide.","auth/missing-password":"Entre un mot de passe.","auth/weak-password":"Mot de passe trop court : 6 caractères minimum.","auth/email-already-in-use":"Un compte existe déjà avec cet e-mail : connecte-toi.","auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/wrong-password":"E-mail ou mot de passe incorrect.","auth/user-not-found":"Aucun compte avec cet e-mail : crée-le.","auth/too-many-requests":"Trop d'essais. Réessaie dans quelques minutes.","auth/network-request-failed":"Pas de connexion internet."};
 function vLogin(){
   const c=S.signup;
-  return'<div class="login"><div class="logo-big">'+'<img src="logo-revline.png?v=1" alt="Revline" style="max-width:260px;width:82%;height:auto;display:block;margin:0 auto">'+'</div><h1>'+(c?"Créer ton compte":"Connexion")+'</h1><p>'+(c?"Un seul compte pour retrouver tes voitures sur ton téléphone et ton PC.":"Connecte-toi pour retrouver ton garage.")+'</p>'+
+  return'<div class="login"><div class="logo-big">'+'<img src="logo-revline.png?v=2" alt="Revline" style="max-width:260px;width:82%;height:auto;display:block;margin:0 auto">'+'</div><h1>'+(c?"Créer ton compte":"Connexion")+'</h1><p>'+(c?"Un seul compte pour retrouver tes voitures sur ton téléphone et ton PC.":"Connecte-toi pour retrouver ton garage.")+'</p>'+
   '<div class="card"><form id="loginform"><label class="f">E-mail<input id="l-email" type="email" autocomplete="email" required value="'+esc(S.lastEmail||"")+'"></label>'+
   '<label class="f">Mot de passe<input id="l-pass" type="password" autocomplete="'+(c?"new-password":"current-password")+'" required minlength="6"></label>'+
   '<div class="err" id="l-err"></div><button class="btn primary" type="submit" style="justify-content:center">'+(c?"Créer mon compte":"Se connecter")+'</button></form></div>'+
