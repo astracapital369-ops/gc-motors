@@ -834,7 +834,7 @@ function rdIso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"
 function rdMin(h){const p=h.split(":");return(+p[0])*60+(+p[1]||0)}
 function rdDur(f){let m=RDF.find(x=>x.k===f).min;RDX.forEach(e=>{if(e.min&&(RD.x[e.k]||0)>0)m+=e.min*(e.per?RD.x[e.k]:1)});return m}
 function rdSlots(iso,f){const d=new Date(iso+"T12:00:00"),we=d.getDay()===0||d.getDay()===6,dur=rdDur(f);
-  const base=dur<=60?(()=>{const a=[];for(let m=480;m+dur<=(we?720:1080);m+=30)a.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));return a})():we?(dur>120?["08:00"]:["08:00","10:00"]):(dur>120?["08:00","13:00"]:["08:00","10:00","13:00","15:00"]);
+  const base=dur<=60?(()=>{const a=[];for(let m=480;m+dur<=(we?720:1080);m+=30)a.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));return a})():dur>120?(()=>{const a=[],open=we?720:1080;for(let m=480;m+dur<=open;m+=120)a.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));return a})():we?["08:00","10:00"]:["08:00","10:00","13:00","15:00"];
   let occ=[];try{occ=JSON.parse(INFO.occ||"[]")}catch(e){}occ=occ.concat(RDLOCK);
   const now=new Date(),isT=iso===rdIso(now),nm=now.getHours()*60+now.getMinutes()+120;
   return base.map(h=>{const a=rdMin(h),b=a+dur;const busy=occ.some(o=>o[0]===iso&&rdMin(o[1])<b&&rdMin(o[1])+(+o[2]||60)>a);return{h,fin:String(Math.floor(b/60)).padStart(2,"0")+":"+String(b%60).padStart(2,"0"),off:busy||(isT&&a<nm)}})}
@@ -874,8 +874,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-rdf]
   if(b.dataset.rdh){RD.h=b.dataset.rdh;rdvInit();return}
   const v=id=>($("#rd-"+id).value||"").trim(),err=$("#rd-err");err.textContent="";
   if(rdBlocked()){rdvInit();return}
-  if(!RD.h){err.textContent="Choisissez une heure.";return}
-  if(!v("nom")||!v("tel")||!v("email")||!v("veh")){err.textContent="Indiquez votre nom, votre téléphone, votre e-mail et votre véhicule.";(!v("nom")?$("#rd-nom"):!v("tel")?$("#rd-tel"):!v("email")?$("#rd-email"):$("#rd-veh")).focus();return}
+  if(!RD.h){err.textContent="Choisissez d'abord une heure disponible.";err.scrollIntoView({behavior:"smooth",block:"center"});return}
+  if(!v("nom")||!v("tel")||!v("email")||!v("veh")){err.textContent="Indiquez votre nom, votre téléphone, votre e-mail et votre véhicule.";err.scrollIntoView({behavior:"smooth",block:"center"});(!v("nom")?$("#rd-nom"):!v("tel")?$("#rd-tel"):!v("email")?$("#rd-email"):$("#rd-veh")).focus();return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("email"))){err.textContent="Cette adresse e-mail ne semble pas valide.";$("#rd-email").focus();return}
   if(RD.f==="pol")RD.lieu="garage";
   if(RD.lieu==="domicile"&&!v("adr")){err.textContent="Indiquez l'adresse de prise en charge.";$("#rd-adr").focus();return}
