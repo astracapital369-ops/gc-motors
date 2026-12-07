@@ -154,9 +154,9 @@ body:not(.page-occ) #voitures{display:none}
 .why{background:var(--soft)}
 .wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .wi{background:#fff;border-radius:var(--r);padding:20px 18px;border:1px solid var(--line)}
-.wi .ic{width:44px;height:44px;border-radius:12px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
-.wi .ic svg{width:22px;height:22px}
-.wi h3{font-size:17px;margin-bottom:6px}.wi p{color:var(--muted);font-size:14.5px}
+.wi .ic{width:40px;height:40px;border-radius:50%;background:transparent;color:var(--blue);border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.wi .ic svg{width:19px;height:19px}
+.wi h3{font-size:16px;margin-bottom:6px}.wi p{color:var(--muted);font-size:14px}
 @media(max-width:1100px){.wgrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.wgrid{grid-template-columns:1fr}}
 @media(max-width:520px){.wgrid{grid-template-columns:1fr}section{padding:38px 0}}
 /* contact */
@@ -567,8 +567,8 @@ body .hero .kick{padding:7px 15px;border:1px solid rgba(255,255,255,.12);border-
 .esth h1{font-family:Inter,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,4.6vw,52px);letter-spacing:-.03em;line-height:1.1}
 .esth p{color:#a3a3a8;font-size:17px;line-height:1.6;max-width:560px;margin:24px auto 0}
 .estpills{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;margin-top:24px}
-.estpills span{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;padding:4px 8px}.estpills svg{width:20px;height:20px;color:var(--blue);flex:none;padding:8px;border:2px solid var(--blue);border-radius:50%;box-sizing:content-box}
-@media(max-width:700px){.estpills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.estpills span{flex-direction:column;gap:6px;padding:4px 2px;font-size:12px;line-height:1.25;text-align:center}.estpills svg{width:20px;height:20px}}
+.estpills span{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;padding:4px 8px}.estpills svg{width:18px;height:18px;color:var(--blue);flex:none;padding:7px;border:2px solid var(--blue);border-radius:50%;box-sizing:content-box}
+@media(max-width:700px){.estpills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.estpills span{flex-direction:column;gap:6px;padding:4px 2px;font-size:11.5px;line-height:1.25;text-align:center}.estpills svg{width:18px;height:18px}}
 .estcard{position:relative;max-width:760px;margin:-90px auto 0;background:#fff;border-radius:22px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.18)}
 .estcard .rpg{grid-template-columns:repeat(3,1fr);gap:12px}
 .estcard .rpg select,.estcard .rpg input{padding:13px 14px}
@@ -698,7 +698,7 @@ header.scrolled .hbar{height:58px}
     <div class="wi rv" data-go="occ" role="link" tabindex="0"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v4h-2M3 13v4h2M3 13h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/></svg></div><h3>Vente</h3><span class="wk">Livraison sur demande</span><p>Des occasions sélectionnées, contrôlées et préparées avant la livraison. Livrées chez vous si vous le souhaitez.</p></div>
     <div class="wi rv" data-go="rpa" role="link" tabindex="0"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5A4 4 0 0 0 9 10v4a4 4 0 0 0 6.5 1.5M7.5 11h5M7.5 13.5h5"/></svg></div><h3>Reprise</h3><span class="wk">Vente rapide</span><p>Nous rachetons votre véhicule après un contrôle de son état sur place. Paiement immédiat, enlèvement à domicile possible.</p></div>
     <div class="wi rv" data-go="rcw" role="link" tabindex="0"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><h3>Dépôt-vente</h3><span class="wk">Meilleur prix</span><p>Vous voulez en tirer le meilleur prix sans les tracas ? Nous préparons, photographions et vendons votre véhicule pour vous. Vous restez propriétaire jusqu'à la vente, nous touchons une commission une fois vendu.</p></div>
-    <div class="wi rv" data-go="rdv" role="link" tabindex="0"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.9 5.1L19 11l-5.1 1.9L12 18l-1.9-5.1L5 11l5.1-1.9z"/><path d="M18.5 4.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z"/></svg></div><h3>Nettoyage auto</h3><span class="wk">Intérieur et extérieur</span><p>Nettoyage intérieur et extérieur pour que votre véhicule retrouve l'aspect du neuf.</p><a class="btn b-black wibtn" href="#rendez-vous">Prendre rendez-vous<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <div class="wi rv" data-go="rdv" role="link" tabindex="0"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/></svg></div><h3>Nettoyage auto</h3><span class="wk">Intérieur et extérieur</span><p>Nettoyage intérieur et extérieur pour que votre véhicule retrouve l'aspect du neuf.</p><a class="btn b-black wibtn" href="#rendez-vous">Prendre rendez-vous<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
   <div class="rpa rv">
     <div class="wrap">
