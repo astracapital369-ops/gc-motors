@@ -823,7 +823,7 @@ let lastOcc=null,loaded=false;function showPage(){const h=location.hash,m=h.matc
   if(lastOcc!==null&&pg!==lastOcc){scrollTo({top:0,behavior:"instant"});pageFx(lastOcc,pg)}lastOcc=pg;document.querySelectorAll("nav .nl").forEach(a=>a.style.opacity=a.getAttribute("href")===location.hash?"1":"")}
 /* ===== Rendez-vous nettoyage auto ===== */
 const rdWa=t=>"https://wa.me/"+waNum(INFO.whatsapp)+"?text="+encodeURIComponent(t);
-const RDF=[{k:"int",t:"Intérieur",d:"Nettoyage complet de l'habitacle : plastiques, vitres et moquettes",min:180,p:120,ic:'<path d="M5 18V9a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v9"/><path d="M3 18h14M15 12h3a2 2 0 0 1 2 2v4"/>'},
+const RDF=[{k:"int",t:"Intérieur",d:"Nettoyage complet de l'habitacle : plastiques, vitres et moquettes",min:180,p:150,ic:'<path d="M5 18V9a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v9"/><path d="M3 18h14M15 12h3a2 2 0 0 1 2 2v4"/>'},
 {k:"ext",t:"Extérieur",d:"Nettoyage carrosserie, intérieurs de portes et jantes",min:60,p:50,ic:'<path d="M3 13l1.8-5a3 3 0 0 1 2.8-2h8.8a3 3 0 0 1 2.8 2L21 13"/><path d="M4 13h16v5H4z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/>'},
 {k:"comp",t:"Intérieur + extérieur",d:"Le nettoyage complet, intérieur et extérieur",min:240,p:180,ic:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'}];
 const RDX=[{k:"poils",t:"Poils d'animaux",p:25,per:0},{k:"sieges",t:"Shampoing sièges + tapis",p:25,per:1,u:"siège"},{k:"cuir",t:"Traitement cuir",p:25,per:1,u:"siège"},{k:"ceram",t:"Traitement céramique carrosserie",p:350,per:0},{k:"phares",t:"Rénovation phares",p:50,per:0}];
