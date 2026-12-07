@@ -880,7 +880,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-rdf]
   if(RD.f==="pol")RD.lieu="garage";
   if(RD.lieu==="domicile"&&!v("adr")){err.textContent="Indiquez l'adresse de prise en charge.";$("#rd-adr").focus();return}
   const lieuTxt="Lieu : "+(RD.lieu==="domicile"?"À domicile · "+v("adr").slice(0,200)+(RD.far?" · Déplacement +50 € (>50 km)":""):"Au garage");
-  const F=RDF.find(x=>x.k===RD.f),doc={uid:INFO._uid||"",nom:v("nom").slice(0,99),tel:v("tel").slice(0,39),email:v("email").slice(0,99),vehicule:v("veh").slice(0,99),formule:rdFormuleTxt(),date:RD.d,heure:RD.h,duree:rdDur(RD.f),note:(lieuTxt+(v("note")?"\n"+v("note"):"")).slice(0,999),createdAt:Date.now(),statut:"nouveau"};
+  const F=RDF.find(x=>x.k===RD.f),xs=rdExtrasTxt(),nx=RDX.filter(e=>(RD.x[e.k]||0)>0).length;
+  const formuleCourte=("Nettoyage auto · "+(F?F.t:"")+(nx?" + "+nx+" option"+(nx>1?"s":""):"")).slice(0,59);
+  const detailTxt="Prestation : "+(F?F.t:"")+(xs?"\nOptions : "+xs:"")+"\nTotal estimé : ~ "+rdTotal()+" €";
+  const doc={uid:INFO._uid||"",nom:v("nom").slice(0,99),tel:v("tel").slice(0,39),email:v("email").slice(0,99),vehicule:v("veh").slice(0,99),formule:formuleCourte,date:RD.d,heure:RD.h,duree:rdDur(RD.f),note:(detailTxt+"\n"+lieuTxt+(v("note")?"\n"+v("note"):"")).slice(0,999),createdAt:Date.now(),statut:"nouveau"};
   b.disabled=true;b.style.opacity=".6";
   try{if(!window.__db||!doc.uid)throw new Error("db");const ref=window.__db.collection("rdv_demandes").doc(),bt=window.__db.batch();bt.set(ref,doc);bt.set(window.__db.collection("rdv_occ").doc(ref.id),{uid:doc.uid,date:doc.date,heure:doc.heure,duree:doc.duree,createdAt:doc.createdAt});await bt.commit();RDLOCK.push([doc.date,doc.heure,doc.duree,ref.id]);try{const t=rdIso(new Date());localStorage.setItem("rdv-ids",JSON.stringify([...rdLog().filter(m=>m&&m.date>=t),{id:ref.id,date:doc.date}]))}catch(e){}RD.sent=true;rdvInit();scrollTo({top:$("#rdvform").getBoundingClientRect().top+scrollY-120,behavior:"smooth"})}
   catch(x){b.disabled=false;b.style.opacity="";const msg="Bonjour, je souhaite un rendez-vous : "+doc.formule+" le "+RD.lab+". Nom : "+doc.nom+", tél : "+doc.tel+", véhicule : "+doc.vehicule+(doc.note?". "+doc.note:"");

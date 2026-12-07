@@ -20,7 +20,7 @@ service cloud.firestore {
         && request.resource.data.tel is string && request.resource.data.tel.size() > 0 && request.resource.data.tel.size() < 40
         && request.resource.data.email is string && request.resource.data.email.size() < 100
         && request.resource.data.vehicule is string && request.resource.data.vehicule.size() < 100
-        && request.resource.data.formule is string && request.resource.data.formule.size() < 60
+        && request.resource.data.formule is string && request.resource.data.formule.size() < 300
         && request.resource.data.date is string && request.resource.data.date.size() == 10
         && request.resource.data.heure is string && request.resource.data.heure.size() == 5
         && request.resource.data.duree is int && request.resource.data.duree <= 480
