@@ -689,11 +689,22 @@ header.scrolled .hbar{height:58px}
   .hshow{display:block;position:relative;width:100%;aspect-ratio:7/5;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#0f0f12;box-shadow:0 30px 70px rgba(0,0,0,.5)}
 }
 @media(max-width:860px){
-  .hshow{display:block;position:relative;width:100%;aspect-ratio:16/10;margin-top:24px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#0f0f12}
+  /* Mobile : pas de carrousel, texte a gauche, boutons puis pastilles */
+  .hshow{display:none!important}
+  .hero2 .hgrid{justify-items:stretch}
+  .hero2 .hleft{justify-self:stretch;width:100%}
+  body .hero2 .hleft .kick{margin-left:0!important;margin-right:0!important;text-align:left!important;display:inline-flex!important}
+  body .hero2 .hleft h1{text-align:left!important;margin-left:0!important;margin-right:0!important;width:auto!important}
+  .hero2 .hleft p.lead{text-align:left!important;margin-left:0!important;margin-right:0!important}
+  .hero2 .hacts.hrow{justify-content:flex-start!important}
   .hero2 .hacts.hrow .btn{flex:1 1 0;min-width:0;padding:11px 12px;font-size:13px}
   .hero2 .hacts.hrow .btn svg{width:15px;height:15px}
   .hero2 .hacts.hrow .btn .bci{width:17px;height:17px}
+  .hero2 .hsvc{display:grid;margin-top:26px;justify-content:start}
+  body .hero2 .hsvc{margin-left:0;margin-right:0;max-width:100%}
 }
+/* Carrousel accueil = PC uniquement : masque la liste des occasions sous le hero sur grand ecran */
+@media(min-width:861px){#apercu{display:none}}
 </style>
 </head>
 <body>
