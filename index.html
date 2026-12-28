@@ -633,7 +633,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="32.2";
+const APP_VERSION="32.3";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -894,7 +894,7 @@ function docsHtml(v){
   if(v.statut!=="vendu")h+=it("TXT","Texte d'annonce","Prêt à copier pour 2ememain ou AutoScout24",'data-act="annonce"');
   if(!L){return'<div class="dsum">Chargement…</div><div class="docs">'+h+'<p class="note">Chargement des factures…</p></div>'}
   const ach=L.filter(f=>!f.jId&&!f.garage&&(!f.cat||f.cat==="achat")&&!(f.cat==="achat"&&/^Contrat-achat-/.test(f.name||""))),gar=L.filter(f=>f.jId||f.garage),aut=L.filter(f=>f.cat==="autre"),sig=L.filter(f=>f.cat==="contrat"||(f.cat==="achat"&&/^Contrat-achat-/.test(f.name||""))).slice(0,1),sgC=(v.sigs||{}).contrat||{},sgOk=sgC.vendeur&&sgC.moi;
-  if(v.depot&&!v.demo)h+='<div class="dgrp">Dépôt-vente</div>'+it("DV","Contrat de dépôt-vente",esc(depNomV(v)||"Propriétaire")+" · "+(v.statut==="vendu"?"décompte inclus":"commission "+eur(depComm(v,num(v.prixAffiche)||num(v.depot.prix)))),'data-act="pdfdepot"',"ok")+it("✎","Modifier le dépôt-vente","Prix, commission, durée, propriétaire",'data-act="depotedit"',"");
+  if(v.depot&&!v.demo)h+='<div class="dgrp">Dépôt-vente</div>'+it("DV","Contrat de dépôt-vente",esc(depNomV(v)||"Propriétaire")+" · "+(v.statut==="vendu"?"décompte inclus":"commission "+eur(depComm(v,num(v.prixAffiche)||num(v.depot.prix)))),'data-act="pdfdepot"',"ok")+((L||[]).some(f=>f.cat==="remise")?(()=>{const f=(L||[]).find(x=>x.cat==="remise");return it("EDL","État des lieux · remise","Signé à l'entrée · "+fdC(f),'data-factopen="'+f.id+'"',"ok")})():it("EDL","État des lieux · remise","À créer et faire signer à la remise",'data-act="pdfremise"',"todo"))+it("✎","Modifier le dépôt-vente","Prix, commission, durée, propriétaire",'data-act="depotedit"',"");
   else h+='<div class="dgrp">Achat</div>';
   const pro=v.vendeurType==="pro",rp0=v.statut==="reperage",inp=k=>'<label class="dst todo addin">+ Ajouter<input type="file" class="vh" data-docin="'+k+'" data-v="'+v.id+'" accept="image/*,application/pdf" multiple></label>';
   if(v.depot){}else if(sig.length){const f=sig[0],ok=sgOk||f.cat==="contrat";if(!ok)nTodo++;h+=it("CA",ok?"Contrat d'achat signé":"Contrat d'achat",ok?fdC(f):fdC(f)+" · "+(sgC.vendeur||sgC.moi?"une signature manque":"à faire signer"),ok?'data-factopen="'+f.id+'"':'data-act="pdfachat"',ok?"ok":"todo")}
@@ -1219,7 +1219,7 @@ async function savePdfDoc(v,r,cat){try{const data=await new Promise((res,rej)=>{
   const olds=factCache[v.id].filter(same);factCache[v.id]=factCache[v.id].filter(f=>!same(f));
   const p={id:newId(),vehicleId:v.id,kind:"facture",cat,mime:"application/pdf",name:r.name,full:data,createdAt:Date.now()};factCache[v.id].push(p);
   savePhoto(p).then(()=>olds.forEach(o=>deletePhoto(o.id).catch(()=>{}))).catch(()=>toast("Envoi du document impossible : réessaie avec du réseau."));
-  if(route().id===v.id)refreshFacts(v);toast(cat==="contrat"?"Contrat d'achat signé ajouté aux documents.":cat==="bdc"?"Bon de commande importé dans les documents.":cat==="achat"?(v.repriseFor?"Contrat de reprise":"Contrat d'achat")+" ajouté aux documents de "+vnum(v)+".":"Facture importée dans les documents.")}catch(e){toast("Import dans les documents impossible.")}}
+  if(route().id===v.id)refreshFacts(v);toast(cat==="contrat"?"Contrat d'achat signé ajouté aux documents.":cat==="bdc"?"Bon de commande importé dans les documents.":cat==="remise"?"État des lieux ajouté aux documents.":cat==="achat"?(v.repriseFor?"Contrat de reprise":"Contrat d'achat")+" ajouté aux documents de "+vnum(v)+".":"Facture importée dans les documents.")}catch(e){toast("Import dans les documents impossible.")}}
 async function apercuGen(r,label,onEdit,saveTo,next){
   if(!r)return;lastPdf=r;const ov=$("#overlay");
   ov.innerHTML='<div class="pdfov" role="dialog" aria-modal="true" aria-label="Aperçu PDF"><div class="pdfbar"><b>'+esc(label)+'</b><div class="pdfzoom"><button class="btn small icon" data-pdf="print" aria-label="Imprimer" title="Imprimer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button class="btn small" data-pdf="close">Fermer</button></div></div><div class="pdfpages" id="pdfpages"><p class="note" style="color:#cfd6e6">Préparation de l\'aperçu…</p></div><div class="pdfacts">'+(onEdit?'<button class="btn" data-pdf="edit">Modifier</button>':'')+(r.sign&&!r.sign.v.demo?'<button class="btn" data-pdf="sign">'+(()=>{const g=(r.sign.v.sigs||{})[r.sign.kind]||{},o=g[r.sign.kind==="bdc"?"client":"vendeur"],n=(o?1:0)+(g.moi?1:0);return n===2?"Signé ✓":n===1?"Signer (1/2)":"Signer"})()+'</button>':'')+(r.doneLabel?'<button class="btn primary" data-pdf="done">'+esc(r.doneLabel)+'</button>':'<button class="btn primary" data-pdf="send">'+(saveTo?"Enregistrer":"Envoyer")+'</button>')+'</div></div>';
@@ -1724,8 +1724,9 @@ async function depotContratPdf(v){
     "4. Paiement. Le montant net est versé au propriétaire par virement"+(d.iban?" sur le compte indiqué":"")+" dans les "+(num(d.delai)||7)+" jours suivant le paiement complet par l'acheteur. La commission n'est due qu'en cas de vente.",
     "5. Préparation. "+entNomV()+" prépare, photographie et publie le véhicule. Tout frais supplémentaire (réparation, contrôle technique, detailing complet) n'est engagé qu'avec l'accord du propriétaire"+(d.fraisTxt?" ("+d.fraisTxt+")":"")+".",
     "6. Garde et assurance. Pendant le dépôt, "+entNomV()+" garde le véhicule en bon père de famille. "+(d.assur==="ent"?"Le véhicule est couvert par l'assurance de "+entNomV()+" pendant le dépôt.":"Le propriétaire maintient l'assurance du véhicule jusqu'à la vente.")+" Les essais se font uniquement en présence de "+entNomV()+".",
-    "7. Déclarations. Le propriétaire déclare que le véhicule est libre de tout gage, crédit ou saisie, que le kilométrage est authentique et qu'il n'a pas connaissance d'autres défauts que ceux signalés"+(d.def?" : "+d.def:"")+". Il remet les clés, le certificat d'immatriculation, le certificat de conformité et le Car-Pass.",
-    "8. Fin du contrat. Sans vente à l'échéance, ou si le propriétaire reprend son véhicule plus tôt, le véhicule lui est restitué. Les frais engagés avec son accord lui sont alors facturés"+(num(d.retrait)?", ainsi qu'une indemnité de € "+fmtNum(num(d.retrait))+" en cas de retrait anticipé":"")+".",
+    "7. Garantie après-vente. Lors de la revente, l'acheteur final bénéficie de la garantie due par "+entNomV()+" en tant que vendeur professionnel. "+(d.garp==="ent"?entNomV()+" prend en charge, à ses frais, le coût des réparations couvertes par cette garantie.":d.garp==="part"?"Le coût des réparations couvertes par cette garantie est partagé à parts égales (50/50) entre le propriétaire et "+entNomV()+".":"Le coût des réparations couvertes par cette garantie est supporté par le propriétaire, sur présentation des justificatifs (pièces et main-d'œuvre).")+" Cette prise en charge couvre les pannes des organes garantis survenant pendant la durée de la garantie légale.",
+    "8. Déclarations. Le propriétaire déclare que le véhicule est libre de tout gage, crédit ou saisie, que le kilométrage est authentique et qu'il n'a pas connaissance d'autres défauts que ceux signalés"+(d.def?" : "+d.def:"")+". Il remet les clés, le certificat d'immatriculation, le certificat de conformité et le Car-Pass.",
+    "9. Fin du contrat. Sans vente à l'échéance, ou si le propriétaire reprend son véhicule plus tôt, le véhicule lui est restitué. Les frais engagés avec son accord lui sont alors facturés"+(num(d.retrait)?", ainsi qu'une indemnité de € "+fmtNum(num(d.retrait))+" en cas de retrait anticipé":"")+".",
     d.cond?"Conditions particulières : "+d.cond:""].filter(Boolean);
   txt.forEach(t=>{doc.splitTextToSize(PT(t),R-M).forEach(l=>{if(y>270){doc.addPage();y=20}doc.text(l,M,y);y+=3.6});y+=1.3});
   if(y>247){doc.addPage();y=20}
@@ -1735,6 +1736,44 @@ async function depotContratPdf(v){
   const np=doc.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);pdfPied(doc,i,np>1?np:0)}
   const name=("Contrat-depot-vente-"+[v.marque||"",v.modele||""].join("-")+"-"+(depNomV(v)||"proprietaire")).replace(/[^\w\-.àâäéèêëîïôöùûüç]/gi,"-")+".pdf";
   return{blob:doc.output("blob"),name,titre:"Contrat de dépôt-vente",doc};
+}
+async function remiseDepotPdf(v){
+  const d=v.depot||{};
+  try{await loadJsPdf()}catch(e){toast("Connexion nécessaire pour créer le PDF.");return null}
+  const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});const M=16,R=194;
+  const NUM="EDL"+String(v.num||"").padStart(3,"0"),D=d.date||v.dateAchat||today();
+  let y=await pdfEntete(doc,"État des lieux · remise en dépôt",NUM,D);
+  const sec=t=>{if(y>268){doc.addPage();y=20}doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(25,28,36);doc.text(PT(t),M,y);doc.setDrawColor(200,204,212);doc.line(M,y+2,R,y+2);y+=7.5};
+  const line=t=>{doc.setFont("helvetica","normal");doc.setFontSize(8.2);doc.setTextColor(25,28,36);doc.splitTextToSize(PT(t),R-M).forEach(l=>{if(y>276){doc.addPage();y=20}doc.text(l,M,y);y+=4.2})};
+  const chk=t=>{if(y>276){doc.addPage();y=20}doc.setDrawColor(120,126,140);doc.rect(M,y-3,3.2,3.2);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(25,28,36);doc.text(PT(t),M+5,y);y+=5.4};
+  const blank=t=>{if(y>276){doc.addPage();y=20}doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(25,28,36);const w=t?doc.getTextWidth(PT(t))+2:0;if(t)doc.text(PT(t),M,y);doc.setDrawColor(205,209,216);doc.line(M+w,y,R,y);y+=6.4};
+  sec("Parties");
+  y=kvBlock(doc,[["Propriétaire",depNomV(v)||"-"],["Téléphone",d.tel],["Dépositaire",entNomV()],["Date de remise",fdNum(D)]].filter(r=>r[1]),M,y,34,140)+3;
+  sec("Véhicule");
+  y=kvBlock(doc,[["Marque / modèle",[v.marque,v.modele,v.moteur].filter(Boolean).join(" ")],["Plaque",v.plaque],["N° de châssis (VIN)",v.vin],["Kilométrage à la remise",v.km?fmtNum(num(v.km)).replace(",00","")+" km":""],["Couleur",v.couleur]].filter(r=>r[1]),M,y,46,140)+3;
+  sec("Niveau de carburant");
+  doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(25,28,36);["Vide","1/4","1/2","3/4","Plein"].forEach((t,i)=>{const x=M+i*34;doc.setDrawColor(120,126,140);doc.rect(x,y-3,3.2,3.2);doc.text(PT(t),x+5,y)});y+=8;
+  sec("État extérieur");
+  ["Carrosserie (rayures, chocs, bosses)","Jantes et pneus","Pare-brise et vitrages","Optiques et rétroviseurs"].forEach(chk);
+  blank("Observations : ");blank("");
+  sec("État intérieur");
+  ["Sièges et sellerie","Tableau de bord / voyants allumés","Équipements (clim, multimédia, vitres)"].forEach(chk);
+  blank("Observations : ");blank("");
+  sec("Dégâts existants connus");
+  if(d.def)line(d.def);
+  blank("");blank("");
+  sec("Documents et accessoires remis");
+  ["Clés (nombre : ______ )","Certificat d'immatriculation (2 volets)","Certificat de conformité","Car-Pass","Carnet d'entretien / factures"].forEach(chk);
+  sec("Autorisations");
+  line("Le propriétaire autorise "+entNomV()+" à déplacer le véhicule et à le confier à un garage pour contrôle, préparation ou réparation. Toute réparation payante fait l'objet d'un devis accepté par écrit par le propriétaire avant exécution.");
+  if(y>248){doc.addPage();y=20}
+  y=Math.max(y+4,250);
+  doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(25,28,36);doc.text("Le propriétaire",M,y);doc.text(PT(entNomV()),112,y);
+  doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text("Date et signature, précédées de « lu et approuvé »",M,y+4.5);doc.text("Date et signature",112,y+4.5);
+  doc.setDrawColor(200,204,212);doc.rect(M,y+7,80,24);doc.rect(112,y+7,R-112,24);
+  const np=doc.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);pdfPied(doc,i,np>1?np:0)}
+  const name=("Etat-des-lieux-depot-"+[v.marque||"",v.modele||""].join("-")+"-"+(depNomV(v)||"proprietaire")).replace(/[^\w\-.àâäéèêëîïôöùûüç]/gi,"-")+".pdf";
+  return{blob:doc.output("blob"),name,titre:"État des lieux · remise",doc};
 }
 /* ===== Dossier de vente : facture client, bon de commande, factures d'entretien / garage, suivi du véhicule ===== */
 async function dossierVentePdf(v){
@@ -3411,12 +3450,13 @@ function depotModal(ev,fromStatut){const ov=$("#overlay");loadJsPdf().catch(()=>
    '<div class="f full"><div class="calc" id="dv-calc"></div></div>'+
    sec(4,"Durée et conditions")+fi("date","Date du dépôt",{t:"date",v:D.date||E.dateAchat||today()})+'<label class="f">Durée<select id="dv-duree">'+[1,2,3,6].map(m=>'<option value="'+m+'"'+((num(D.duree)||2)===m?" selected":"")+'>'+m+' mois</option>').join("")+'</select></label>'+
    '<label class="f">Assurance pendant le dépôt<select id="dv-assur"><option value="prop"'+(D.assur!=="ent"?" selected":"")+'>Le propriétaire</option><option value="ent"'+(D.assur==="ent"?" selected":"")+'>'+esc(entNomV())+'</option></select></label>'+
+   '<label class="f full">Panne sous garantie (après-vente) prise en charge par<select id="dv-garp"><option value="prop"'+(D.garp!=="ent"&&D.garp!=="part"?" selected":"")+'>Le propriétaire (déposant)</option><option value="ent"'+(D.garp==="ent"?" selected":"")+'>'+esc(entNomV())+'</option><option value="part"'+(D.garp==="part"?" selected":"")+'>Partagé 50/50</option></select></label>'+
    '<label class="f">Exclusivité<select id="dv-excl"><option value="1"'+(D.excl!==false?" selected":"")+'>Oui</option><option value="0"'+(D.excl===false?" selected":"")+'>Non</option></select></label>'+
    fi("delai","Versement sous (jours)",{t:"number",im:"numeric",v:D.delai||7})+fi("retrait","Indemnité retrait anticipé (€)",{t:"number",im:"decimal",ph:"0"})+
    fi("cond","Conditions particulières",{full:true})+'</div>'+
    '<div class="acts"><button class="btn primary" data-dv="ok" style="flex:1;justify-content:center">'+(E.depot?"Mettre à jour le contrat":ev&&ev.id?"Passer en dépôt-vente et créer le contrat":"Créer le contrat et la voiture")+'</button></div></div></div>';
   const box=ov.querySelector(".modal");const g=id=>{const e=$("#dv-"+id);return e?e.value.trim():""};
-  const rd=()=>({type:typ,prenom:g("prenom"),nom:g("nom"),cni:g("cni"),soc:g("soc"),tva:g("tva"),tel:g("tel"),email:g("email"),adr:g("adr"),iban:g("iban").toUpperCase(),def:g("def"),prix:num(g("prix"))||"",min_prix:num(g("min_prix"))||"",cm,taux:g("taux")===""?8:num(g("taux")),min:g("min")===""?500:num(g("min")),fixe:num(g("fixe"))||"",frais:num(g("frais"))||"",fraisTxt:g("fraisTxt"),date:g("date")||today(),duree:num(g("duree"))||2,assur:g("assur"),excl:g("excl")!=="0",delai:num(g("delai"))||7,retrait:num(g("retrait"))||"",cond:g("cond")});
+  const rd=()=>({type:typ,prenom:g("prenom"),nom:g("nom"),cni:g("cni"),soc:g("soc"),tva:g("tva"),tel:g("tel"),email:g("email"),adr:g("adr"),iban:g("iban").toUpperCase(),def:g("def"),prix:num(g("prix"))||"",min_prix:num(g("min_prix"))||"",cm,taux:g("taux")===""?8:num(g("taux")),min:g("min")===""?500:num(g("min")),fixe:num(g("fixe"))||"",frais:num(g("frais"))||"",fraisTxt:g("fraisTxt"),date:g("date")||today(),duree:num(g("duree"))||2,assur:g("assur"),garp:g("garp")||"prop",excl:g("excl")!=="0",delai:num(g("delai"))||7,retrait:num(g("retrait"))||"",cond:g("cond")});
   const upd=()=>{const d=rd(),x={depot:d},b=$("#dv-calc");if(!b)return;const p=num(d.prix);if(!p){b.innerHTML='<p class="note">Indique le prix affiché pour voir la commission.</p>';return}
     const c=depComm(x,p),fr=num(d.frais);let h=row("Commission (TVA comprise)",eur(c))+row("TVA incluse (21 %)",eur(c*21/121))+(fr?row("Frais acceptés","− "+eur(fr)):"")+'<div class="row total"><span>Pour le propriétaire</span><span class="num">'+eur(Math.max(0,p-c-fr))+'</span></div>';
     if(num(d.min_prix)){const pm=num(d.min_prix);h+=row("Au prix minimum ("+eur(pm)+")",eur(Math.max(0,pm-depComm(x,pm)-fr))+" pour lui · "+eur(depComm(x,pm))+" pour toi")}b.innerHTML=h};
@@ -3443,8 +3483,10 @@ function depotModal(ev,fromStatut){const ov=$("#overlay");loadJsPdf().catch(()=>
     if(ev&&ev.id){nv=ev;const was=nv.statut;Object.assign(nv,F);if(!E.depot||was!=="depot"){if(was!=="vendu")applyStatut(nv,"depot");else persistVehicle(nv,true)}else persistVehicle(nv,true);ov.innerHTML="";toast(E.depot?"Contrat de dépôt-vente mis à jour.":"Voiture passée en dépôt-vente.")}
     else{nv={id:newId(),annee:"",km:"",statut:"depot",prixAchat:"",frais:[],check:{},etat:"bon",entretien:true,proprios:2,options:[],journal:[{id:newId(),t:Date.now(),date:d.date,type:"Statut",texte:"Entrée en dépôt-vente"}],createdAt:Date.now(),...F};
       migrateFrais(nv);nv.num=S.vehicles.filter(x=>!x.demo).reduce((m,x)=>Math.max(m,num(x.num)),0)+1;S.vehicles.push(nv);persistVehicle(nv,true);factCache[nv.id]=factCache[nv.id]||[];ov.innerHTML="";toast("Voiture en dépôt-vente ajoutée : "+vnum(nv)+" "+nv.marque+" "+nv.modele)}
-    const r=await depotContratPdf(nv);if(!r){location.hash="d-"+nv.id;return}
-    apercuGen(r,"Contrat de dépôt-vente · "+vnum(nv),()=>depotModal(nv),null,()=>{if(route().id===nv.id){const y=scrollY;render();scrollTo(0,y)}else location.hash="d-"+nv.id})});
+    const goFiche=()=>{if(route().id===nv.id){const y=scrollY;render();scrollTo(0,y)}else location.hash="d-"+nv.id};
+    const showPV=async()=>{const rr=await remiseDepotPdf(nv);if(rr)apercuGen(rr,"État des lieux · remise · "+vnum(nv),null,{v:nv,cat:"remise"},goFiche);else goFiche()};
+    const r=await depotContratPdf(nv);if(!r){goFiche();return}
+    apercuGen(r,"Contrat de dépôt-vente · "+vnum(nv),()=>depotModal(nv),null,showPV)});
 }
 function addMonthsISO(iso,m){const d=new Date((iso||today())+"T12:00:00");d.setMonth(d.getMonth()+num(m));return d.toISOString().slice(0,10)}
 function demanderBdc(v,vente){
@@ -3935,6 +3977,7 @@ document.addEventListener("click",async e=>{
     {const m=$("#overlay .agmod");if(m)agDayModal(m.dataset.iso);if($("#overlay .agrqmod"))rqModal()}
     if(!q.email||!(S.settings.mailSvc&&S.settings.mailTpl&&S.settings.mailKey))toast(act==="rdvok"?"Ajouté à l'agenda."+(q.email?" E-mail de confirmation prêt à envoyer.":""):"Demande refusée."+(q.email?" E-mail de refus prêt à envoyer.":""))}
   else if(act==="pdfdepot"&&v){const r=await depotContratPdf(v);if(r)apercuGen(r,r.titre)}
+  else if(act==="pdfremise"&&v){const r=await remiseDepotPdf(v);if(r)apercuGen(r,r.titre,null,{v,cat:"remise"},()=>{if(route().id===v.id)refreshFacts(v)})}
   else if(act==="depotedit"&&v){depotModal(v)}
   else if(act==="pdfrep"&&v){const r=await repriseDocPdf(v);if(r)apercuGen(r,r.titre)}
   else if(act==="dossierv"&&(v||b.dataset.id)){const vv=v||curVeh(b.dataset.id);if(!vv||vv.demo)return;if(b.disabled)return;b.disabled=true;try{const r=await dossierVentePdf(vv);if(r)apercuGen(r,r.titre)}catch(e){console.error(e);toast("Création du dossier impossible.")}finally{b.disabled=false}}
