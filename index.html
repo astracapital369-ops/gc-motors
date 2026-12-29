@@ -273,6 +273,9 @@ nav.side{background:var(--surface);border-right:1px solid var(--line);padding:20
 .gfilter{flex:1;min-width:180px;max-width:320px}
 .gfilter select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .toolbar{align-items:flex-end}
+.toolbar .gfilter{flex:0 0 auto;width:230px;max-width:230px}
+.toolbar .search{flex:1 1 auto;max-width:none}
+.toolbar .gadd{flex:0 0 auto;white-space:nowrap}
 .sales{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
 .sale{display:flex;flex-direction:column;gap:10px}
 .salehd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -309,7 +312,7 @@ nav.side{background:var(--surface);border-right:1px solid var(--line);padding:20
 .topacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:640px){.top>.topacts,.top>[data-act=achatrapide]{width:100%}.topacts .btn{flex:1;justify-content:center}}
 .as-part[hidden],.as-pro[hidden]{display:none!important}
-@media(max-width:640px){.gtop{flex-direction:column;align-items:stretch;gap:10px}.gtop>div{align-self:stretch;text-align:left;margin:0}.gtop>.btn{width:100%;justify-content:center;padding:13px}.toolbar .gfilter{max-width:none;flex-basis:100%}.toolbar .search{flex:1 1 100%;width:100%;max-width:none;min-width:0}}
+@media(max-width:640px){.gtop{flex-direction:column;align-items:stretch;gap:10px}.gtop>div{align-self:stretch;text-align:left;margin:0}.gtop>.btn{width:100%;justify-content:center;padding:13px}.toolbar .gfilter{width:100%;max-width:none;flex:1 1 100%}.toolbar .search{flex:1 1 100%;width:100%;max-width:none;min-width:0}.toolbar .gadd{flex:1 1 100%;width:100%;justify-content:center;padding:13px}}
 .modal .f[hidden]{display:none!important}
 .liqrows{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .liqrows span{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -670,7 +673,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="32.6";
+const APP_VERSION="32.7";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -708,7 +711,7 @@ const HLOGO=()=>'<div class="hlogo">'+(entNomV()==="Revline Motor\'s"?'<img clas
 const NAV=[["tableau","Tableau de bord"],["garage","Garage"],["simulateur","Simulateur"],["agenda","Agenda"],["ventes","Ventes"],["clients","Clients"],["compta","Comptabilité"],["reglages","Réglages"]];
 
 /* ---------- état ---------- */
-const S={vehicles:[],settings:{...DEF_SETTINGS},mode:"loading",loaded:false,garageFilter:"stock",search:"",sim:null,simEst:null,simBusy:false,estBusy:false};
+const S={vehicles:[],settings:{...DEF_SETTINGS},mode:"loading",loaded:false,garageFilter:"tous",search:"",sim:null,simEst:null,simBusy:false,estBusy:false};
 let db=null,uid=null,vehCol=null,setRef=null,sample=null;
 const chains={},timers={},goers={};
 const isDb=()=>!!vehCol&&/^db/.test(S.mode||"");
@@ -2122,9 +2125,9 @@ function vGarage(){
   const order={en_vente:0,depot:1,preparation:2,achete:3,reperage:4,vendu:5};
   items.sort((a,b)=>(order[a.statut]-order[b.statut])||((b.dateAchat||"").localeCompare(a.dateAchat||"")));
   const chips=[["stock","Non vendus"],["achete","En stock"],["preparation","En réparation"],["en_vente","En vente"],["vendu","Vendus"],["tous","Tous"]];
-  let h='<div class="top gtop"><div><h1>Garage</h1><p>'+L.filter(v=>EN_STOCK.includes(v.statut)).length+' voiture(s) à ta disposition</p></div><button class="btn primary" data-act="add">+ Ajouter une voiture</button></div>';
+  let h='<div class="top gtop"><div><h1>Garage</h1><p>'+L.filter(v=>EN_STOCK.includes(v.statut)).length+' voiture(s) à ta disposition</p></div></div>';
   const cnt=k=>L.filter(v=>k==="tous"||(k==="stock"?EN_STOCK.includes(v.statut):v.statut===k)).length;
-  h+='<div class="toolbar"><label class="f gfilter">Afficher<select data-gfilter aria-label="Filtrer les voitures">'+chips.map(([k,l])=>'<option value="'+k+'"'+(f===k?" selected":"")+'>'+l+' ('+cnt(k)+')</option>').join("")+'</select></label><input class="search" id="search" type="search" placeholder="Rechercher une marque, un modèle…" value="'+esc(S.search)+'"></div>';
+  h+='<div class="toolbar"><label class="f gfilter">Afficher<select data-gfilter aria-label="Filtrer les voitures">'+chips.map(([k,l])=>'<option value="'+k+'"'+(f===k?" selected":"")+'>'+l+' ('+cnt(k)+')</option>').join("")+'</select></label><input class="search" id="search" type="search" placeholder="Rechercher une marque, un modèle…" value="'+esc(S.search)+'"><button class="btn primary gadd" data-act="add">+ Ajouter une voiture</button></div>';
   if(!items.length)return h+'<div class="card empty">Aucune voiture dans cette catégorie.</div>';
   h+=vehTable(items);
   return h;
