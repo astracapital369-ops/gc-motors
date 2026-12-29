@@ -657,6 +657,8 @@ button.avenir{border:none;cursor:pointer;font-family:inherit}.avenir.mk{color:va
 .ftabmain{padding:18px 20px;min-width:0;min-height:0}
 @media(min-width:861px){.ftabmain{max-height:calc(100vh - 24px);overflow-y:auto}}
 .ftabmain>.ftabpane>h2{margin:0 0 14px;font-size:18px}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.pane-head h2{margin:0;font-size:18px}
 .ftabpane{display:none}
 .ftabpane.show{display:block}
 .subbox{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -813,7 +815,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="37.6";
+const APP_VERSION="37.7";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -2772,7 +2774,7 @@ function fraisEditModal(v,e){const ov=$("#overlay");const L=(factCache[v.id]||[]
   ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="fetit"><div class="card mcard"><button type="button" class="mclose" data-fr="no" aria-label="Fermer">×</button><h2 id="fetit">Modifier le frais</h2><p class="note">'+esc((v.marque||"")+" "+(v.modele||""))+'</p>'+files+fraisFormHtml(e)+'<button class="btn danger" style="width:100%;margin-top:8px" data-act="jdel" data-id="'+e.id+'">Supprimer ce frais</button></div></div>';
   ov.onclick=ev=>{if(ev.target.closest("[data-fr=no]")||ev.target.classList.contains("modal"))ov.innerHTML="";};}
 function suiviBody(v){const J=suiviList(v);
-  return (v.demo?'<p class="note">Le suivi des frais s\'ajoute sur tes propres voitures.</p>':'<div style="display:flex;justify-content:flex-end;margin-bottom:4px"><button class="btn primary" data-act="fraisnew">+ Ajouter des frais</button></div>')+
+  return (v.demo?'<p class="note">Le suivi des frais s\'ajoute sur tes propres voitures.</p>':'')+
     (J.length?'<div class="tlr-head" style="margin-top:12px"><span>Date</span><span>Détail</span><span>Fichier</span><span>Prix</span><span>Statut</span><span></span></div><div class="timeline" style="margin-top:4px">'+J.map(e=>tlItem(e,v,!v.demo)).join("")+'</div>':'<p class="note" style="margin-top:12px">Aucun frais : ajoute nettoyage, Car-Pass, entretien, réparation, pneus, carrosserie… Chaque frais peut recevoir sa facture.</p>')+
     '<div class="row total" style="display:flex;justify-content:space-between;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-weight:600"><span>Total des frais</span><span class="num">'+eur(fraisTotal(v))+'</span></div>';}
 function vendeurBody(v){let h="";
@@ -2837,7 +2839,7 @@ function vDetails(r){
   h+='<div class="card ftcard"><nav class="ftabnav">'+navs.map(function(x){return '<button type="button" data-ftab="'+x[0]+'"'+(x[0]===tab?' class="on"':'')+'><span class="fti">'+TAB_ICONS[x[0]]+'</span><span>'+x[1]+'</span></button>';}).join("")+'</nav><div class="ftabmain">';
   h+='<div class="ftabpane'+(tab==="client"?" show":"")+'" data-pane="client"><h2>Informations sur le client</h2>'+clientBody(v)+'</div>';
   h+='<div class="ftabpane'+(tab==="fin"?" show":"")+'" data-pane="fin"><h2>Informations financières</h2>'+finBody(v,c)+'</div>';
-  h+='<div class="ftabpane'+(tab==="suivi"?" show":"")+'" data-pane="suivi"><h2>Suivi véhicule</h2>'+suiviBody(v)+'</div>';
+  h+='<div class="ftabpane'+(tab==="suivi"?" show":"")+'" data-pane="suivi"><div class="pane-head"><h2>Suivi véhicule</h2>'+(v.demo?'':'<button class="btn primary" data-act="fraisnew">+ Ajouter des frais</button>')+'</div>'+suiviBody(v)+'</div>';
   h+='<div class="ftabpane'+(tab==="vendeur"?" show":"")+'" data-pane="vendeur"><h2>Informations sur le vendeur</h2>'+vendeurBody(v)+'</div>';
   h+='<div class="ftabpane'+(tab==="fichiers"?" show":"")+'" data-pane="fichiers" id="ddocs"><h2>Fichiers</h2>'+(v.demo?'<p class="note">Les documents apparaissent sur tes propres voitures.</p>':'<div id="doclist">'+docsHtml(v)+'</div>')+'</div>';
   h+='</div></div><div class="ftspace" aria-hidden="true"></div>';
