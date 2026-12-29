@@ -598,6 +598,14 @@ table.data a{color:var(--ink);font-weight:500}
 .chart text{fill:var(--muted);font:11px var(--body)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));z-index:50;overscroll-behavior:contain;overflow:hidden;touch-action:none}
 .modal .card{max-width:440px;width:100%;max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-sizing:border-box}
+.addchoice{margin:2px 0 8px}
+.addchoice .seg{max-width:520px}
+.addchoice .seg button{padding:12px 10px;font-size:14px;font-weight:600}
+@media(min-width:720px){
+  .modal .card.addmodal{max-width:900px}
+  .card.addmodal .form{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px}
+  .card.addmodal .bsec{margin-top:12px;padding-top:10px}
+}
 .modal .card *{max-width:100%;box-sizing:border-box}.modal input,.modal select,.modal textarea{min-width:0;width:100%}.modal input[type=checkbox],.modal input[type=radio]{width:auto}
 html.lock,html.lock body{overflow:hidden!important;overscroll-behavior:none}body.lockfix{position:fixed;left:0;right:0;width:100%}
 .modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
@@ -680,7 +688,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="33.1";
+const APP_VERSION="33.2";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -3466,7 +3474,7 @@ function repriseVeh(v){const Rp=v.reprise||{};if(!Rp.on||!Rp.vid)return null;con
 function achatModal(ev){const ov=$("#overlay");loadJsPdf().catch(()=>{});loadPdfJs().catch(()=>{});pdfCar().catch(()=>{});const E=ev||{};let typ=E.vendeurType==="pro"?"pro":"part";const P=typ==="pro";
   const fi=(id,l,o)=>{o=o||{};return'<label class="f'+(o.full?" full":"")+(o.cls?" "+o.cls:"")+'"'+(o.hid?" hidden":"")+'>'+l+'<input id="as-'+id+'" type="'+(o.t||"text")+'" autocomplete="off"'+(o.v==null&&o.k&&E[o.k]!=null&&E[o.k]!==""?' value="'+esc(E[o.k])+'"':'')+''+(o.im?' inputmode="'+o.im+'"':'')+(o.ph?' placeholder="'+o.ph+'"':'')+(o.v?' value="'+esc(o.v)+'"':'')+'></label>'};
   const sec=(n,t)=>'<div class="bsec full"><span class="bsn">'+n+'</span>'+t+'</div>';
-  ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="astit"><div class="card mcard"><button type="button" class="mclose" data-as="no" aria-label="Fermer">×</button><h2 id="astit">'+(ev?"Modifier le contrat d\'achat":"Ajouter une voiture")+'</h2>'+(ev?'<p class="note">'+esc(vnum(ev)+" "+(ev.marque||"")+" "+(ev.modele||""))+' · le contrat sera recréé'+(((ev.sigs||{}).contrat||{}).vendeur||((ev.sigs||{}).contrat||{}).moi?" et devra être signé à nouveau":"")+'.</p>':'<p class="note">Commence par le contrat d\'achat : une fois créé, la voiture est ajoutée au garage et le contrat est rangé dans ses documents.</p><p class="note" style="margin-top:4px"><button type="button" data-act="addvide" style="all:unset;cursor:pointer;color:var(--accent);font-weight:600;text-decoration:underline">Pas encore achetée ? Ajouter sans contrat (repérage)</button></p><p class="note" style="margin-top:4px"><button type="button" data-as="depot" style="all:unset;cursor:pointer;color:var(--accent);font-weight:600;text-decoration:underline">Voiture d\'un client en dépôt-vente ? Créer un contrat de dépôt-vente</button></p>')+''+
+  ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="astit"><div class="card mcard addmodal"><button type="button" class="mclose" data-as="no" aria-label="Fermer">×</button><h2 id="astit">'+(ev?"Modifier le contrat d\'achat":"Ajouter une voiture")+'</h2>'+(ev?'<p class="note">'+esc(vnum(ev)+" "+(ev.marque||"")+" "+(ev.modele||""))+' · le contrat sera recréé'+(((ev.sigs||{}).contrat||{}).vendeur||((ev.sigs||{}).contrat||{}).moi?" et devra être signé à nouveau":"")+'.</p>':'<div class="f full vtyp addchoice"><div class="seg"><button type="button" class="on ok" data-achoice="achat">Véhicule acheté</button><button type="button" data-as="depot">Dépôt-vente</button></div></div>')+''+
    '<div class="form">'+sec(1,"Vendeur")+'<div class="f full vtyp"><div class="seg"><button type="button" class="'+(P?"":"on ok")+'" data-ast="part">Particulier</button><button type="button" class="'+(P?"on ok":"")+'" data-ast="pro">Professionnel</button></div></div>'+
    fi("prenom","Prénom",{cls:"as-part",hid:P,k:"vendeurPrenom"})+fi("nom","Nom",{cls:"as-part",hid:P,k:"vendeurNom"})+fi("cni","N° de carte d\'identité",{full:true,cls:"as-part",hid:P,ph:"592-1234567-89",k:"vendeurCni"})+
    fi("soc","Nom du garage / société",{full:true,cls:"as-pro",hid:!P,k:"vendeurSociete"})+fi("tva","Numéro de TVA",{cls:"as-pro",hid:!P,ph:"BE0123.456.789",k:"vendeurTva"})+fi("fact","N° de sa facture",{cls:"as-pro",hid:!P,k:"vendeurFact"})+
@@ -3509,7 +3517,7 @@ function depotModal(ev,fromStatut){const ov=$("#overlay");loadJsPdf().catch(()=>
   const fi=(id,l,o)=>{o=o||{};const val=o.v!=null?o.v:(D[o.k||id]!=null?D[o.k||id]:"");return'<label class="f'+(o.full?" full":"")+(o.cls?" "+o.cls:"")+'"'+(o.hid?" hidden":"")+'>'+l+'<input id="dv-'+id+'" type="'+(o.t||"text")+'" autocomplete="off"'+(val!==""?' value="'+esc(val)+'"':'')+(o.im?' inputmode="'+o.im+'"':'')+(o.ph?' placeholder="'+o.ph+'"':'')+'></label>'};
   const sec=(n,t)=>'<div class="bsec full"><span class="bsn">'+n+'</span>'+t+'</div>';
   const seg=(attr,cur,opts)=>'<div class="f full vtyp"><div class="seg">'+opts.map(([k,l])=>'<button type="button" class="'+(cur===k?"on ok":"")+'" data-'+attr+'="'+k+'">'+l+'</button>').join("")+'</div></div>';
-  ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="dvtit"><div class="card mcard"><button type="button" class="mclose" data-dv="no" aria-label="Fermer">×</button><h2 id="dvtit">'+(E.depot?"Modifier le dépôt-vente":"Dépôt-vente")+'</h2><p class="note">'+(ev&&ev.id?esc(vnum(ev)+" "+(ev.marque||"")+" "+(ev.modele||""))+' · ':'')+'Le propriétaire reste propriétaire jusqu\'à la vente. Le contrat de dépôt-vente est créé et rangé dans les documents du véhicule.</p>'+
+  ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="dvtit"><div class="card mcard addmodal"><button type="button" class="mclose" data-dv="no" aria-label="Fermer">×</button><h2 id="dvtit">'+(E.depot?"Modifier le dépôt-vente":"Dépôt-vente")+'</h2>'+(ev?'<p class="note">'+(ev.id?esc(vnum(ev)+" "+(ev.marque||"")+" "+(ev.modele||""))+' · ':'')+'Le propriétaire reste propriétaire jusqu\'à la vente. Le contrat de dépôt-vente est créé et rangé dans les documents du véhicule.</p>':'<div class="f full vtyp addchoice"><div class="seg"><button type="button" data-dv="toachat">Véhicule acheté</button><button type="button" class="on ok" data-achoice="depot">Dépôt-vente</button></div></div>')+
    '<div class="form">'+sec(1,"Propriétaire (déposant)")+seg("dvt",typ,[["part","Particulier"],["pro","Professionnel"]])+
    fi("prenom","Prénom",{cls:"dv-part",hid:P})+fi("nom","Nom",{cls:"dv-part",hid:P})+fi("cni","N° de carte d\'identité",{full:true,cls:"dv-part",hid:P,ph:"592-1234567-89"})+
    fi("soc","Société",{full:true,cls:"dv-pro",hid:!P})+fi("tva","Numéro de TVA",{cls:"dv-pro",hid:!P,ph:"BE0123.456.789"})+
@@ -3543,6 +3551,7 @@ function depotModal(ev,fromStatut){const ov=$("#overlay");loadJsPdf().catch(()=>
     if(b.dataset.dvt){typ=b.dataset.dvt;tog("dvt",b);box.querySelectorAll(".dv-part").forEach(x=>x.hidden=typ==="pro");box.querySelectorAll(".dv-pro").forEach(x=>x.hidden=typ!=="pro");return}
     if(b.dataset.dvc){cm=b.dataset.dvc;tog("dvc",b);box.querySelectorAll(".dv-pct").forEach(x=>x.hidden=cm!=="pct");box.querySelectorAll(".dv-fixe").forEach(x=>x.hidden=cm!=="fixe");upd();return}
     const a=b.dataset.dv;
+    if(a==="toachat"){ov.innerHTML="";achatModal();return}
     if(a==="no"){ov.innerHTML="";if(fromStatut)render();return}
     if(a!=="ok")return;
     const vd=repRead(),d=rd();
