@@ -785,7 +785,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="36.8";
+const APP_VERSION="36.9";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -1437,7 +1437,11 @@ function annonceTxt(v,seed){
   const taglines=["Un véhicule élégant, fiable et particulièrement bien équipé !","En excellent état, prêt à prendre la route !","Une occasion à ne pas manquer, préparée avec soin par nos soins.","Confort, équipements et fiabilité au rendez-vous !"];
   L.push(pick(taglines,1));L.push("");
   const opts=(v.options||[]).filter(o=>!/^(ABS|Antidémarrage|Airbags frontaux|Kit anti-crevaison)$/.test(o));
-  if(opts.length){L.push("🔧 Équipements :");L.push("");opts.slice(0,30).forEach(o=>L.push("• "+o));if(opts.length>30)L.push("• et bien plus encore…");L.push("")}
+  if(opts.length){
+    const PRIO=[/cuir|sellerie/i,/toit (ouvrant|panoramique)|panoramique/i,/gps|navigation/i,/apple ?carplay|android ?auto/i,/cam[ée]ra/i,/radar|capteurs? de stationnement|aide au stationnement/i,/jantes? (alliage|alu)/i,/si[èe]ges? chauffants?/i,/clim/i,/r[ée]gulateur|adaptatif/i,/led|x[ée]non|matrix/i,/hayon [ée]lectrique|coffre [ée]lectrique/i,/attelage/i,/angles? morts?/i,/volant chauffant/i,/keyless|mains libres|sans cl[ée]/i,/[ée]cran tactile/i,/bluetooth/i,/toit panoramique/i];
+    const picked=[];PRIO.forEach(re=>{if(picked.length>=7)return;const m=opts.find(o=>re.test(o)&&!picked.includes(o));if(m)picked.push(m)});
+    const list=picked.length?picked:opts.slice(0,6);
+    L.push("🔧 Équipements :");L.push("");list.forEach(o=>L.push("• "+o));L.push("...");L.push("")}
   L.push("✅ Véhicule garanti "+(num(st.dureeGarantie)||12)+" mois – Pièces et main-d'œuvre.");
   if(v.check&&v.check.ct)L.push("✅ Contrôle technique en ordre pour la vente.");
   L.push("");
