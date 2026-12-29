@@ -782,7 +782,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="36.2";
+const APP_VERSION="36.3";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -1864,7 +1864,7 @@ async function depotContratPdf(v){
   const d=v.depot;if(!d)return null;
   try{await loadJsPdf()}catch(e){toast("Connexion nécessaire pour créer le PDF.");return null}
   const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});const M=16,R=194,grey=[236,238,242];
-  const NUM="DV"+String(v.num||"").padStart(3,"0"),D=d.date||v.dateAchat||today();
+  const NUM="DV"+String(v.num||"").padStart(4,"0"),D=d.date||v.dateAchat||today();
   let y=await pdfEntete(doc,"Contrat de dépôt-vente",NUM,D);
   const sec=t=>{doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(25,28,36);doc.text(PT(t),M,y);doc.setDrawColor(200,204,212);doc.line(M,y+2,R,y+2);y+=8};
   sec("Propriétaire du véhicule (déposant)");
@@ -1911,7 +1911,7 @@ async function remiseDepotPdf(v){
   const d=v.depot||{};
   try{await loadJsPdf()}catch(e){toast("Connexion nécessaire pour créer le PDF.");return null}
   const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});const M=16,R=194;
-  const NUM="EDL"+String(v.num||"").padStart(3,"0"),D=d.date||v.dateAchat||today();
+  const NUM="EDL"+String(v.num||"").padStart(4,"0"),D=d.date||v.dateAchat||today();
   let y=await pdfEntete(doc,"État des lieux · remise en dépôt",NUM,D);
   const sec=t=>{if(y>268){doc.addPage();y=20}doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(25,28,36);doc.text(PT(t),M,y);doc.setDrawColor(200,204,212);doc.line(M,y+2,R,y+2);y+=7.5};
   const line=t=>{doc.setFont("helvetica","normal");doc.setFontSize(8.2);doc.setTextColor(25,28,36);doc.splitTextToSize(PT(t),R-M).forEach(l=>{if(y>276){doc.addPage();y=20}doc.text(l,M,y);y+=4.2})};
@@ -3592,7 +3592,7 @@ function numeroClient(v,c){if(v.clientNum)return v.clientNum;
   if(same)return same.clientNum;
   const maxUsed=S.vehicles.reduce((m,o)=>Math.max(m,parseInt(o.clientNum,10)||0),0);
   S.settings.clientSeq=Math.max(num(S.settings.clientSeq)||0,maxUsed)+1;persistSettings();
-  return String(S.settings.clientSeq).padStart(6,"0")}
+  return String(S.settings.clientSeq).padStart(4,"0")}
 function euroNormeAuto(annee,carb,immat){if(carb==="Électrique")return"Électrique";const m=String(immat||"").match(/^(\d{4})-(\d{2})/);const y=m?+m[1]:num(annee);if(!y)return"";const mo=m?+m[2]:(y===num(annee)?6:6),d=y+(mo-1)/12;
   if(m){if(d>=2021)return"Euro 6d";if(d>=2019+8/12)return"Euro 6d-TEMP";if(d>=2015+8/12)return"Euro 6";if(d>=2011)return"Euro 5";if(d>=2006)return"Euro 4";if(d>=2001)return"Euro 3";if(d>=1997)return"Euro 2";return"Euro 1"}
   if(y>=2021)return"Euro 6d";if(y>=2019)return"Euro 6d-TEMP";if(y>=2015)return"Euro 6";if(y>=2011)return"Euro 5";if(y>=2006)return"Euro 4";if(y>=2001)return"Euro 3";if(y>=1997)return"Euro 2";return"Euro 1"}
