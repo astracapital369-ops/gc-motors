@@ -110,8 +110,9 @@ nav.side{background:var(--surface);border-right:1px solid var(--line);padding:20
 .ckline{cursor:pointer;padding-top:0!important}
 .timeline{margin-top:14px;display:flex;flex-direction:column;gap:6px}
 .tlr{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:46px;background:var(--surface-2);border-radius:9px;font-size:13.5px;min-width:0}
-.tlr-date{color:var(--muted);white-space:nowrap;flex:none;width:92px;font-size:12.5px;font-variant-numeric:tabular-nums}
-.tlr-det{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
+.tlr-when{flex:none;width:238px;display:flex;align-items:center;gap:8px;overflow:hidden}
+.tlr-date{color:var(--muted);white-space:nowrap;flex:none;width:86px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tlr-det{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
 .tlr-chip{flex:none;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;font-weight:600;font-size:12px;white-space:nowrap}
 .tlr-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
 .tlr-fac{flex:none;width:52px;display:flex;gap:3px;align-items:center;justify-content:center}
@@ -124,8 +125,8 @@ nav.side{background:var(--surface);border-right:1px solid var(--line);padding:20
 .tlr-edit{flex:none;width:30px;height:30px;display:grid;place-items:center;border:none;background:none;color:var(--muted);cursor:pointer;border-radius:8px}
 .tlr-edit:hover{background:var(--surface);color:var(--ink)}
 .tlr-head{display:flex;align-items:center;gap:10px;padding:0 12px 2px;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--muted)}
-.tlr-head>span:nth-child(1){flex:none;width:92px}
-.tlr-head>span:nth-child(2){flex:1;min-width:0;text-align:center}
+.tlr-head>span:nth-child(1){flex:none;width:238px}
+.tlr-head>span:nth-child(2){flex:1;min-width:0;text-align:left}
 .tlr-head>span:nth-child(3){flex:none;width:52px;text-align:center}
 .tlr-head>span:nth-child(4){flex:none;width:72px;text-align:right}
 .tlr-head>span:nth-child(5){flex:none;width:78px;text-align:center}
@@ -812,7 +813,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="37.5";
+const APP_VERSION="37.6";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -884,13 +885,14 @@ function suiviList(v){const L=(v.journal||[]).filter(e=>e.type!=="Statut");
   return L.sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.t||0)-(a.t||0))}
 function tlItem(e,v,edit){const d=fdate(e.date);
   if(e.type==="Statut")return'<div class="tlr st"><span class="tlr-date">'+d+'</span><span class="tlr-tx">'+esc(e.texte||e.type)+'</span></div>';
-  const det='<div class="tlr-det"><span class="tlr-chip">'+esc(e.type)+'</span>'+(e.texte?'<span class="tlr-tx">'+esc(e.texte)+'</span>':'')+'</div>';
+  const when='<span class="tlr-when"><span class="tlr-date">'+d+'</span><span class="tlr-chip">'+esc(e.type)+'</span></span>';
+  const det='<span class="tlr-det">'+esc(e.texte||"")+'</span>';
   const fac='<span class="tlr-fac jfs" data-jf="'+(e.virtual?"__achat":e.id)+'">'+jFactsView(v,e)+'</span>';
-  if(e.virtual)return'<div class="tlr achat"><span class="tlr-date">'+d+'</span>'+det+fac+'<span class="tlr-amt"></span><span class="tlr-stwrap"></span><span class="tlr-edit"></span></div>';
+  if(e.virtual)return'<div class="tlr achat">'+when+det+fac+'<span class="tlr-amt"></span><span class="tlr-stwrap"></span><span class="tlr-edit"></span></div>';
   const fut=e.date&&e.date>today()&&!e.fait;
   const pill=fut?'<span class="tlr-stp avenir">À venir</span>':'<span class="tlr-stp fait">Fait</span>';
   return'<div class="tlr'+(fut?" fut":"")+'">'+
-    '<span class="tlr-date">'+d+'</span>'+det+fac+
+    when+det+fac+
     '<span class="tlr-amt num">'+(e.montant?eur(num(e.montant)):"")+'</span>'+
     '<span class="tlr-stwrap">'+pill+'</span>'+
     (edit?'<button class="tlr-edit" data-act="fraisedit" data-id="'+e.id+'" aria-label="Modifier">'+PENCIL+'</button>':'<span class="tlr-edit"></span>')+
