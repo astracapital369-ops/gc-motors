@@ -110,13 +110,20 @@ nav.side{background:var(--surface);border-right:1px solid var(--line);padding:20
 .ckline{cursor:pointer;padding-top:0!important}
 .timeline{margin-top:14px;display:flex;flex-direction:column;gap:6px}
 .tlr{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface-2);border-radius:9px;font-size:13.5px;min-width:0}
-.tlr-date{color:var(--muted);white-space:nowrap;flex:none;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tlr-date{color:var(--muted);white-space:nowrap;flex:none;width:92px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tlr-det{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
 .tlr-chip{flex:none;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;font-weight:600;font-size:12px;white-space:nowrap}
 .tlr-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
-.tlr-fac{flex:none;display:flex;gap:4px;align-items:center}
-.tlr-amt{flex:none;font-weight:700;white-space:nowrap;margin-left:2px}
-.tlr-x{flex:none;border:none;background:none;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0 2px}
+.tlr-fac{flex:none;width:158px;display:flex;gap:4px;align-items:center;overflow:hidden}
+.tlr-amt{flex:none;width:72px;text-align:right;font-weight:700;white-space:nowrap}
+.tlr-x{flex:none;width:20px;border:none;background:none;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0;text-align:center}
 .tlr-x:hover{color:var(--bad)}
+.tlr-head{display:flex;align-items:center;gap:10px;padding:0 12px 2px;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.tlr-head>span:nth-child(1){flex:none;width:92px}
+.tlr-head>span:nth-child(2){flex:1;min-width:0}
+.tlr-head>span:nth-child(3){flex:none;width:158px}
+.tlr-head>span:nth-child(4){flex:none;width:72px;text-align:right}
+.tlr-head>span:nth-child(5){flex:none;width:20px}
 .tlr.st{opacity:.72;background:none;padding:4px 12px}
 .tlr.st .tlr-tx{color:var(--muted);font-style:italic}
 .tlr.fut{opacity:.8}
@@ -803,7 +810,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="37.3";
+const APP_VERSION="37.4";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -874,16 +881,15 @@ function suiviList(v){const L=(v.journal||[]).filter(e=>e.type!=="Statut");
   if(v.dateAchat)L.push({id:"__achat",virtual:true,t:0,date:v.dateAchat,type:"Achat du véhicule",texte:[v.prixAchat?"Prix d'achat "+eur(num(v.prixAchat)):"",v.source?"via "+v.source:"",vendeurNomV(v)?"vendeur : "+vendeurNomV(v):""].filter(Boolean).join(" · ")});
   return L.sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.t||0)-(a.t||0))}
 function tlItem(e,v,edit){const d=fdate(e.date);
-  if(e.virtual)return'<div class="tlr achat"><span class="tlr-date">'+d+'</span><span class="tlr-chip">'+esc(e.type)+'</span><span class="tlr-tx">'+esc(e.texte||"")+'</span><span class="tlr-fac jfs" data-jf="__achat" data-edit="'+(v.demo?0:1)+'">'+jFacts(v,e,!v.demo)+'</span></div>';
   if(e.type==="Statut")return'<div class="tlr st"><span class="tlr-date">'+d+'</span><span class="tlr-tx">'+esc(e.texte||e.type)+'</span></div>';
+  const det='<div class="tlr-det"><span class="tlr-chip">'+esc(e.type)+'</span><span class="tlr-tx">'+esc(e.texte||"")+'</span></div>';
+  if(e.virtual)return'<div class="tlr achat"><span class="tlr-date">'+d+'</span>'+det+'<span class="tlr-fac jfs" data-jf="__achat" data-edit="'+(v.demo?0:1)+'">'+jFacts(v,e,!v.demo)+'</span><span class="tlr-amt"></span><span class="tlr-x"></span></div>';
   const fut=e.date&&e.date>=today()&&!e.fait;
   return'<div class="tlr'+(fut?" fut":"")+(e.fait?" done":"")+'">'+
-    '<span class="tlr-date">'+d+'</span>'+
-    '<span class="tlr-chip">'+esc(e.type)+'</span>'+
-    '<span class="tlr-tx">'+esc(e.texte||"")+'</span>'+
+    '<span class="tlr-date">'+d+'</span>'+det+
     '<span class="tlr-fac jfs" data-jf="'+e.id+'" data-edit="'+(v.demo?0:1)+'">'+jFacts(v,e,!v.demo)+'</span>'+
-    (e.montant?'<span class="tlr-amt num">'+eur(num(e.montant))+'</span>':'')+
-    (edit?'<button class="tlr-x" data-act="jdel" data-id="'+e.id+'" aria-label="Supprimer">×</button>':'')+
+    '<span class="tlr-amt num">'+(e.montant?eur(num(e.montant)):"")+'</span>'+
+    (edit?'<button class="tlr-x" data-act="jdel" data-id="'+e.id+'" aria-label="Supprimer">×</button>':'<span class="tlr-x"></span>')+
     '</div>';}
 const vyear=v=>{if(v&&v.createdAt){const y=new Date(v.createdAt).getFullYear();if(y>2000)return y}const d=v&&(v.dateAchat||v.dateVente);if(d&&/^\d{4}/.test(String(d)))return +String(d).slice(0,4);return new Date().getFullYear()};
 const vnum=v=>v&&v.num?"RVL-"+vyear(v)+"-"+String(v.num).padStart(4,"0"):"";
@@ -2752,7 +2758,7 @@ function fraisModal(v){const ov=$("#overlay");
   ov.onclick=e=>{if(e.target.closest("[data-fr=no]")||e.target.classList.contains("modal"))ov.innerHTML="";};}
 function suiviBody(v){const J=suiviList(v);
   return (v.demo?'<p class="note">Le suivi des frais s\'ajoute sur tes propres voitures.</p>':'<div style="display:flex;justify-content:flex-end;margin-bottom:4px"><button class="btn primary" data-act="fraisnew">+ Ajouter des frais</button></div>')+
-    (J.length?'<div class="timeline" style="margin-top:12px">'+J.map(e=>tlItem(e,v,!v.demo)).join("")+'</div>':'<p class="note" style="margin-top:12px">Aucun frais : ajoute nettoyage, Car-Pass, entretien, réparation, pneus, carrosserie… Chaque frais peut recevoir sa facture.</p>')+
+    (J.length?'<div class="tlr-head" style="margin-top:12px"><span>Date</span><span>Détail</span><span>Fichier</span><span>Prix</span><span></span></div><div class="timeline" style="margin-top:4px">'+J.map(e=>tlItem(e,v,!v.demo)).join("")+'</div>':'<p class="note" style="margin-top:12px">Aucun frais : ajoute nettoyage, Car-Pass, entretien, réparation, pneus, carrosserie… Chaque frais peut recevoir sa facture.</p>')+
     '<div class="row total" style="display:flex;justify-content:space-between;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-weight:600"><span>Total des frais</span><span class="num">'+eur(fraisTotal(v))+'</span></div>';}
 function vendeurBody(v){let h="";
   if(v.depot){const d=v.depot||{},nm=d.type==="pro"?d.soc:[d.prenom,d.nom].filter(Boolean).join(" ");
