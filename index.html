@@ -785,7 +785,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="36.6";
+const APP_VERSION="36.7";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -1406,30 +1406,55 @@ async function apercuGen(r,label,onEdit,saveTo,next){
 }
 
 /* 4. Texte d'annonce */
-function annonceTxt(v){
-  const st=S.settings,f=n=>new Intl.NumberFormat("fr-BE").format(n);const ch=num(v.puissance)?Math.round(num(v.puissance)*1.35962):0;
-  const L=[];L.push([v.marque,v.modele,v.moteur].filter(Boolean).join(" ")+(v.annee?" - "+v.annee:"")+(v.km?" - "+f(num(v.km))+" km":""));L.push("");
-  const it=[];
-  if(v.premiereImmat)it.push("1re immatriculation : "+moisAn(v.premiereImmat));else if(v.annee)it.push("Année : "+v.annee);
-  if(v.km)it.push("Kilométrage : "+f(num(v.km))+" km (Car-Pass)");
-  if(v.carburant)it.push("Carburant : "+v.carburant);if(v.boite)it.push("Boîte : "+v.boite.toLowerCase());
-  if(ch)it.push("Puissance : "+ch+" ch ("+num(v.puissance)+" kW)");if(v.cylindree)it.push("Cylindrée : "+f(num(v.cylindree))+" cm³");
-  if(v.euronorm)it.push("Norme : "+v.euronorm);if(v.couleur)it.push("Couleur : "+v.couleur);
-  const et=(ETATS.find(e=>e[0]===v.etat)||[])[1];if(et)it.push("État général : "+et.toLowerCase());
-  if(v.entretien!==false)it.push("Carnet d'entretien complet");if(v.proprios)it.push(v.proprios>=3?"3 propriétaires et plus":v.proprios+" propriétaire"+(v.proprios>1?"s":""));
-  L.push(...it.map(x=>"- "+x));
-  const opts=(v.options||[]).filter(o=>!/^(ABS|Antidémarrage|Airbags frontaux|Kit anti-crevaison)$/.test(o));
-  if(opts.length){L.push("");L.push("Équipements :");opts.slice(0,30).forEach(o=>L.push("- "+o));if(opts.length>30)L.push("- et plus encore")}
+function annonceTxt(v,seed){
+  const st=S.settings,f=n=>new Intl.NumberFormat("fr-BE").format(n);
+  const ch=num(v.puissance)?Math.round(num(v.puissance)*1.35962):0;
+  const nom=[v.marque,v.modele].filter(Boolean).join(" ").toUpperCase();
+  const prix=num(v.prixAffiche);
+  const now=new Date(),festif=now.getMonth()===10||now.getMonth()===11;
+  const except=prix>=30000||ch>=250;
+  const r=(seed==null?Math.floor(Math.random()*1e6):seed);
+  const pick=(arr,o)=>arr[(r+(o||0))%arr.length];
+  const hooksNorm=["🚗 À VENDRE – "+nom+" 🚗","🚗 NOUVELLE ARRIVÉE DANS NOTRE SHOWROOM !\n🔥 "+nom,"✨ "+nom+" vient d'arriver chez "+entNomV()+" !"];
+  const hooksFest=["🎄 Avant les fêtes, une belle arrivée dans notre showroom !\n🚗 "+nom,"🎁 Et si "+nom+" était votre cadeau de fin d'année ?"];
+  const hooksExcept=["🔥 "+nom+" 🔥","💎 PIÈCE D'EXCEPTION – "+nom+" 💎"];
+  let hook;
+  if(except&&festif)hook=pick([...hooksExcept,...hooksFest]);
+  else if(except)hook=pick(hooksExcept);
+  else if(festif)hook=pick([...hooksFest,...hooksNorm]);
+  else hook=pick(hooksNorm);
+  const L=[hook,""];
+  if(v.premiereImmat)L.push("📅 Première immatriculation : "+moisAn(v.premiereImmat));else if(v.annee)L.push("📅 Année : "+v.annee);
+  if(v.km)L.push("📍 Kilométrage : "+f(num(v.km))+" km");
+  const motParts=[];const cyl=num(v.cylindree);if(cyl)motParts.push((cyl/1000).toFixed(1));if(v.carburant)motParts.push(v.carburant);
+  const motStr=(motParts.join(" ")+(ch?" – "+ch+" CV":"")).trim();
+  if(motStr)L.push("⚙️ Motorisation : "+motStr);
+  if(v.boite)L.push("🔄 Boîte "+v.boite.toLowerCase());
+  if(/4x4|intégrale|quattro|4motion|xdrive|awd|4matic/i.test([v.modele,v.moteur].concat(v.options||[]).join(" ")))L.push("🚙 Transmission intégrale 4x4");
   L.push("");
-  if(v.check&&v.check.ct)L.push("Contrôle technique OK pour la vente.");
-  L.push("Vendue par un professionnel avec "+(num(st.dureeGarantie)||12)+" mois de garantie.");
-  if(v.prixAffiche)L.push("Prix : "+f(num(v.prixAffiche))+" €");
-  L.push("");L.push((entNomV())+(st.entTel?" - "+st.entTel:"")+(st.entEmail?" - "+st.entEmail:""));
-  return L.join("\n");
+  if(prix)L.push("💰 PRIX : "+f(prix)+" €");
+  L.push("");
+  const taglines=["Un véhicule élégant, fiable et particulièrement bien équipé !","En excellent état, prêt à prendre la route !","Une occasion à ne pas manquer, préparée avec soin par nos soins.","Confort, équipements et fiabilité au rendez-vous !"];
+  L.push(pick(taglines,1));L.push("");
+  const opts=(v.options||[]).filter(o=>!/^(ABS|Antidémarrage|Airbags frontaux|Kit anti-crevaison)$/.test(o));
+  if(opts.length){L.push("🔧 Équipements :");L.push("");opts.slice(0,30).forEach(o=>L.push("• "+o));if(opts.length>30)L.push("• et bien plus encore…");L.push("")}
+  L.push("✅ Véhicule garanti "+(num(st.dureeGarantie)||12)+" mois – Pièces et main-d'œuvre.");
+  if(v.check&&v.check.ct)L.push("✅ Contrôle technique en ordre pour la vente.");
+  L.push("");
+  const closings=["📩 Intéressé(e) ? Contactez-nous pour plus d'informations ou pour organiser un essai !","📩 Pour plus de renseignements ou pour venir la découvrir, n'hésitez pas à nous contacter !","📩 Informations et renseignements :"];
+  L.push(pick(closings,2));
+  if(st.entTel)L.push("👉 "+st.entTel);
+  if(st.entEmail)L.push("👉 "+st.entEmail);
+  L.push("");
+  const signoffs=["Votre prochaine voiture vous attend chez "+entNomV()+" !","Elle n'attend plus que son nouveau propriétaire ! ❤️","Disponible dès maintenant chez "+entNomV()+" !"];
+  L.push(pick(signoffs,3));
+  return L.join("\n").replace(/\n{3,}/g,"\n\n").trim();
 }
-function annonceModal(v){const ov=$("#overlay");const txt=annonceTxt(v);
-  ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="antit"><div class="card"><h2 id="antit">Texte d\'annonce</h2><p class="note">Généré depuis la fiche. Relis-le et modifie-le si besoin avant de le coller sur 2ememain ou AutoScout24.</p><textarea id="antxt" rows="16" style="width:100%;margin-top:10px;font-size:14px;line-height:1.4">'+esc(txt)+'</textarea><div class="fmrow" style="margin-top:12px"><button class="btn" data-an="close">Fermer</button><button class="btn primary" data-an="copy">Copier le texte</button></div></div></div>';
+function annonceModal(v){const ov=$("#overlay");let seed=Math.floor(Math.random()*1e6);
+  const draw=()=>{const a=$("#antxt");if(a)a.value=annonceTxt(v,seed)};
+  ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="antit"><div class="card"><h2 id="antit">Texte d\'annonce</h2><p class="note">Généré automatiquement. Touche « Régénérer » pour une autre version, puis relis-le avant de le coller sur 2ememain ou AutoScout24.</p><textarea id="antxt" rows="16" style="width:100%;margin-top:10px;font-size:14px;line-height:1.4">'+esc(annonceTxt(v,seed))+'</textarea><div class="fmrow" style="margin-top:12px"><button class="btn" data-an="close">Fermer</button><button class="btn" data-an="regen">↻ Régénérer</button><button class="btn primary" data-an="copy">Copier le texte</button></div></div></div>';
   ov.onclick=async e=>{const b=e.target.closest("[data-an]");if(!b){if(e.target.classList.contains("modal"))ov.innerHTML="";return}if(b.dataset.an==="close"){ov.innerHTML="";return}
+    if(b.dataset.an==="regen"){seed=Math.floor(Math.random()*1e6);draw();return}
     const t=$("#antxt").value;try{await navigator.clipboard.writeText(t);toast("Texte copié : colle-le dans ton annonce.")}catch(err){const a=$("#antxt");a.focus();a.select();try{document.execCommand("copy");toast("Texte copié.")}catch(_){toast("Sélectionne le texte et copie-le.")}}}}
 
 /* 3. Carnet plaque Z */
