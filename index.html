@@ -783,7 +783,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="35.8";
+const APP_VERSION="35.9";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -1253,9 +1253,9 @@ async function facturePdf(v){
   try{await loadJsPdf()}catch(e){toast("Connexion nécessaire pour créer le PDF.");return}
   const st=S.settings;
   if(!v.clientNum&&(v.clientNom||v.clientPrenom||v.clientTel||v.clientEmail)){v.clientNum=numeroClient(v,v)}
-  const isNew=!v.factNum,FN=v.factNum||("F"+String(new Date().getFullYear()).slice(2)+"-"+String((num(st.factSeq)||0)+1).padStart(4,"0")),FD=v.factDate||today();
+  const isNew=!v.factNum,FN=v.factNum||(String(new Date().getFullYear()).slice(2)+"-"+String((num(st.factSeq)||0)+1).padStart(4,"0")),FD=v.factDate||today();
   const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});const M=16,R=194,grey=[236,238,242];
-  let y=await pdfEntete(doc,"Facture",FN,FD);
+  let y=await pdfEntete(doc,"Facture n°",FN,FD);
   // client
   const adrL=String(v.clientAdresse||"").split(",").map(x=>x.trim()).filter(Boolean);
   const infL=[v.clientType==="pro"&&v.clientTva?["TVA",v.clientTva]:null,v.clientTel?["Tél.",v.clientTel]:null,v.clientEmail?["E-mail",v.clientEmail]:null,v.clientNum?["Client n°",v.clientNum]:null].filter(Boolean);
@@ -1620,9 +1620,9 @@ function detModal(d){const ov=$("#overlay"),E=d||{},isNew=!E.id;const DCL=client
 }
 async function detFacturePdf(d){
   try{await loadJsPdf()}catch(e){toast("Connexion nécessaire pour créer le PDF.");return null}
-  const st=S.settings,isNew=!d.factNum,FN=d.factNum||("F"+String(new Date().getFullYear()).slice(2)+"-"+String((num(st.factSeq)||0)+1).padStart(4,"0")),FD=d.factDate||today();
+  const st=S.settings,isNew=!d.factNum,FN=d.factNum||(String(new Date().getFullYear()).slice(2)+"-"+String((num(st.factSeq)||0)+1).padStart(4,"0")),FD=d.factDate||today();
   const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});const M=16,R=194,grey=[236,238,242];
-  let y=await pdfEntete(doc,"Facture",FN,FD);
+  let y=await pdfEntete(doc,"Facture n°",FN,FD);
   const adrL=String(d.adr||"").split(",").map(x=>x.trim()).filter(Boolean),infL=[d.ctype==="pro"&&d.tva?["TVA",d.tva]:null,d.tel?["Tél.",d.tel]:null,d.email?["E-mail",d.email]:null].filter(Boolean);
   const bh=13+adrL.length*4.2+(infL.length?2.5+infL.length*4.4:0)+2;
   doc.setFillColor(...grey);doc.rect(118,y-4,R-118,Math.max(30,bh),"F");doc.setFont("helvetica","bold");doc.setFontSize(8);doc.setTextColor(90,96,110);doc.text("FACTURÉ À",122,y+1);doc.setTextColor(25,28,36);
@@ -3626,7 +3626,7 @@ function resetVente(v){
   if(factCache[v.id])factCache[v.id]=factCache[v.id].filter(f=>!saleCats.includes(f.cat));
   // rollback last sequence numbers so numbering stays clean
   if(v.bdcNum){const last=yy+"-"+String(num(st.bdcSeq)).padStart(4,"0");if(v.bdcNum===last){st.bdcSeq=Math.max(0,num(st.bdcSeq)-1);persistSettings()}}
-  if(v.factNum){const lastF="F"+yy+"-"+String(num(st.factSeq)).padStart(4,"0");if(v.factNum===lastF){st.factSeq=Math.max(0,num(st.factSeq)-1);persistSettings()}}
+  if(v.factNum){const lastF=yy+"-"+String(num(st.factSeq)).padStart(4,"0");if(v.factNum===lastF){st.factSeq=Math.max(0,num(st.factSeq)-1);persistSettings()}}
   // remove the trade-in vehicle(s) created for this sale, with their documents
   S.vehicles.filter(x=>x.repriseFor===v.id).forEach(x=>{(factCache[x.id]||[]).forEach(f=>deletePhoto(f.id).catch(()=>{}));delete factCache[x.id];removeVehicle(x.id)});
   if(S.repriseRet&&S.repriseRet.sale===v.id)S.repriseRet=null;
@@ -4466,7 +4466,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-docdel]");
   const purge=async cat=>{for(const f of (factCache[v.id]||[]).filter(x=>x.cat===cat)){try{await deletePhoto(f.id)}catch(_){}}factCache[v.id]=(factCache[v.id]||[]).filter(x=>x.cat!==cat)};
   if(k==="bdc"){const n=v.bdcNum;modal("Supprimer le bon de commande n° "+n+" ?","Le bon et sa copie importée seront supprimés. Si tu en refais un, il recevra un nouveau numéro.","Supprimer",async()=>{await purge("bdc");const last=String(new Date().getFullYear()).slice(2)+"-"+String(num(st.bdcSeq)).padStart(4,"0");if(n===last){st.bdcSeq=Math.max(0,num(st.bdcSeq)-1);persistSettings()}v.bdcNum=null;v.bdcDate=null;persistVehicle(v,true);refreshFacts(v);toast("Bon de commande supprimé.")})}
   else if(k==="reprise"){modal("Supprimer le bon de reprise ?","La reprise sera retirée de cette vente et le montant ne sera plus déduit. La voiture reprise, si elle a été créée, reste dans ton garage (supprime-la séparément si tu le souhaites).","Supprimer",async()=>{v.reprise={...(v.reprise||{}),on:false};persistVehicle(v,true);refreshFacts(v);toast("Bon de reprise supprimé.")})}
-  else if(k==="fact"){const n=v.factNum,last="F"+String(new Date().getFullYear()).slice(2)+"-"+String(num(st.factSeq)).padStart(4,"0"),isLast=n===last;
+  else if(k==="fact"){const n=v.factNum,last=String(new Date().getFullYear()).slice(2)+"-"+String(num(st.factSeq)).padStart(4,"0"),isLast=n===last;
     modal("Supprimer la facture "+n+" ?",isLast?"C'est ta dernière facture : son numéro sera réutilisé pour la prochaine, sans trou dans la numérotation.":"Attention : ce n'est pas ta dernière facture. Son numéro restera vide dans ta numérotation ; pour une facture déjà remise au client, ton comptable préférera une note de crédit.","Supprimer",async()=>{await purge("facturev");if(isLast){st.factSeq=Math.max(0,num(st.factSeq)-1);persistSettings()}v.factNum=null;v.factDate=null;if(v.check)v.check.facture=false;persistVehicle(v,true);refreshFacts(v);toast("Facture supprimée.")})}},true);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cl],[data-clall]");if(!b)return;e.preventDefault();const bx=b.closest("[data-vid]"),v=curVeh(bx?bx.dataset.vid:route().id);if(!v||v.demo)return;v.checklist=v.checklist||{};
   if(b.dataset.clall!==undefined){const s=b.dataset.clall;v.checklist={};if(s)for(let i=1;i<=CL_TOTAL;i++)v.checklist[i]=s}else{const k=b.dataset.cl,s=b.dataset.s;v.checklist[k]=v.checklist[k]===s?"":s}
