@@ -592,6 +592,7 @@ button.avenir{border:none;cursor:pointer;font-family:inherit}.avenir.mk{color:va
 .tl-lab{font-size:12px;font-weight:600;margin-top:9px;line-height:1.25;color:var(--muted);max-width:110px}
 .tl-step.done .tl-lab,.tl-step.cur .tl-lab{color:var(--ink)}
 .tl-date{font-size:11px;color:var(--muted);margin-top:3px}
+.tl-sub{font-size:11px;font-weight:600;color:var(--accent);margin-top:2px}
 .fhc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
 .fhc-head h2{margin:0;font-size:17px}
 .fh-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -782,7 +783,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="34.6";
+const APP_VERSION="34.7";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -2696,15 +2697,17 @@ function fTimeline(v){
   const sold=v.statut==="vendu";
   const listed=sold||v.statut==="en_vente"||v.statut==="depot"||!!v.bdcNum;
   const cDate=v.dateAchat||(v.createdAt?new Date(v.createdAt).toISOString().slice(0,10):"");
+  const j=joursStock(v);
+  const stockSub=j!=null?(sold?"vendu en "+j+" j":j+" j en stock"):"";
   const steps=[
-    {l:"Création",d:cDate},
-    {l:"En préparation",d:""},
-    {l:"Mise en vente",d:""},
+    {l:"Véhicule acheté",d:v.dateAchat||cDate},
+    {l:"En traitement",d:""},
+    {l:"Mise en vente",d:v.dateEnVente||"",sub:listed?stockSub:""},
     {l:"Véhicule vendu",d:v.dateVente||""},
-    {l:"Bon de commande",d:v.bdcDate||""},
-    {l:"Facturé",d:v.factDate||""}
+    {l:"Livraison planifiée",d:v.bdcLivDate||""},
+    {l:"Véhicule facturé",d:v.factDate||""}
   ];
-  const cond=[true,true,listed,sold,!!v.bdcNum,!!v.factNum];
+  const cond=[true,true,listed,sold,!!v.bdcLivDate||sold,!!v.factNum];
   let maxR=0;cond.forEach((c,i)=>{if(c)maxR=i});
   steps.forEach((s,i)=>{s.done=i<=maxR;s.cur=i===maxR+1});
   return steps;
@@ -2727,7 +2730,7 @@ function timelineHtml(v){
     '<div class="tl-hero-main"><h1 class="tl-title">'+title+'</h1>'+
     (plate?'<div class="tl-plate">'+plateIc+'<span>'+plate+'</span></div>':"")+
     (chips?'<div class="tl-chips">'+chips+'</div>':"")+'</div></div>';
-  const tl='<div class="tline-wrap"><div class="tline">'+fTimeline(v).map(s=>'<div class="tl-step'+(s.done?' done':'')+(s.cur?' cur':'')+'"><div class="tl-node">'+(s.done?chk:'')+'</div><div class="tl-lab">'+esc(s.l)+'</div>'+(s.d?'<div class="tl-date">'+fdNum(s.d)+'</div>':'')+'</div>').join('')+'</div></div>';
+  const tl='<div class="tline-wrap"><div class="tline">'+fTimeline(v).map(s=>'<div class="tl-step'+(s.done?' done':'')+(s.cur?' cur':'')+'"><div class="tl-node">'+(s.done?chk:'')+'</div><div class="tl-lab">'+esc(s.l)+'</div>'+(s.d?'<div class="tl-date">'+fdNum(s.d)+'</div>':'')+(s.sub?'<div class="tl-sub">'+esc(s.sub)+'</div>':'')+'</div>').join('')+'</div></div>';
   return '<div class="card tlcard">'+hero+tl+'</div>';
 }
 function vDetails(r){
@@ -3608,7 +3611,7 @@ function autoSpecs(v,force){const lab=v.moteur||"";v.auto=v.auto||{};const set=(
   else if(force||v.auto.cylindree){v.cylindree="";}
   set("euronorm",euroNormeAuto(v.annee,v.carburant,v.premiereImmat))}
 function applyStatut(v,nv,extra){v.statut=nv;if(extra)Object.assign(v,extra);
-  if(nv==="vendu"&&!v.dateVente)v.dateVente=today();if(nv==="vendu"&&v.depot&&num(v.prixVente))v.prixAchat=Math.max(0,num(v.prixVente)-depComm(v,v.prixVente)-num(v.depot.frais));if(EN_STOCK.includes(nv)&&!v.dateAchat)v.dateAchat=today();
+  if(nv==="vendu"&&!v.dateVente)v.dateVente=today();if(nv==="vendu"&&v.depot&&num(v.prixVente))v.prixAchat=Math.max(0,num(v.prixVente)-depComm(v,v.prixVente)-num(v.depot.frais));if(EN_STOCK.includes(nv)&&!v.dateAchat)v.dateAchat=today();if((nv==="en_vente"||nv==="depot")&&!v.dateEnVente)v.dateEnVente=today();
   v.journal=v.journal||[];v.journal.push({id:newId(),t:Date.now(),date:today(),type:"Statut",texte:"Passage en « "+stLabel(nv)+" »"+(nv==="vendu"&&v.prixVente?" · vendue "+eur(num(v.prixVente)):"")});
   persistVehicle(v,true);if(nv==="vendu"&&!v.demo)setTimeout(()=>toast("📁 Dossier de vente créé : retrouve-le dans Documents."),2600)}
 function changerStatut(v,nv){
