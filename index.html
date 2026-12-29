@@ -499,35 +499,38 @@ button.avenir{border:none;cursor:pointer;font-family:inherit}.avenir.mk{color:va
 .search{flex:1;min-width:180px;max-width:320px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);caret-color:var(--ink)}
 .cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .vtbl{display:flex;flex-direction:column;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
-.vln{display:grid;grid-template-columns:92px minmax(170px,1.5fr) 140px 148px 150px minmax(236px,1.25fr) 122px 24px;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 14px 10px 12px;min-width:1052px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.vln{display:grid;grid-template-columns:88px minmax(150px,1.3fr) 112px 132px 132px 140px minmax(224px,1.2fr) 112px 22px;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 14px 10px 12px;min-width:1200px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .vln:hover{border-color:#e11419;box-shadow:0 2px 12px rgba(0,0,0,.06)}
 .vln:focus-visible{outline:2px solid #e11419;outline-offset:2px}
 .vln.st-en_vente{border-left-color:#16a34a}.vln.st-depot{border-left-color:#7c3aed}.vln.st-preparation{border-left-color:#ea580c}.vln.st-achete{border-left-color:#0891b2}.vln.st-reperage{border-left-color:#64748b}.vln.st-vendu{border-left-color:var(--ink)}
-.vlhead{background:transparent;border:0;min-width:1052px;padding:0 14px 0 12px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);cursor:default}
+.vln>div{text-align:center}
+.vlhead{background:transparent;border:0;min-width:1200px;padding:0 14px 0 12px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);cursor:default}
 .vlhead:hover{box-shadow:none;border:0}
-.vl-ph{position:relative;width:92px;height:62px;border-radius:9px;overflow:hidden;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.vl-ph{position:relative;width:88px;height:60px;border-radius:9px;overflow:hidden;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--muted);justify-self:center}
 .vl-ph img{width:100%;height:100%;object-fit:cover;display:block}
 .vl-ph .vlico{width:30px;height:30px;opacity:.5}
-.vl-num{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.72);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px}
 .vl-demo{position:absolute;top:4px;right:4px;background:#e11419;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px}
-.vl-id{display:flex;flex-direction:column;gap:2px;min-width:0}
-.vl-id b{font-family:var(--display);font-size:17px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vl-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vl-plaque{align-self:flex-start;margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.05em;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
-.vl-spec{display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.vl-id{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.vl-id b{font-family:var(--display);font-size:16.5px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.vl-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.vl-plaque{margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.05em;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
+.vl-ref{display:flex;justify-content:center}
+.vref{font-size:12.5px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:3px 9px;white-space:nowrap}
+.vl-spec{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px}
 .vl-spec span{white-space:nowrap}
 .vl-mut{color:var(--muted)}
-.vl-cli{display:flex;align-items:center;gap:8px;min-width:0}
+.vl-cli{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
 .vl-av{width:28px;height:28px;flex:0 0 auto;border-radius:50%;background:#fff5f5;color:#e11419;display:grid;place-items:center;font-weight:700;font-size:12px}
 .vl-cn{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vl-fin{display:flex;gap:16px}
-.vl-fin span{display:flex;flex-direction:column;gap:1px}
+.vl-fin{display:flex;justify-content:center;gap:16px}
+.vl-fin span{display:flex;flex-direction:column;align-items:center;gap:1px}
 .vl-fin i{font-style:normal;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
 .vl-fin b{font-size:13.5px;font-weight:700;white-space:nowrap}
 .vl-fin b.pos{color:#16a34a}.vl-fin b.neg{color:#e11419}
-.vl-age{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.vl-age{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
 .vl-go{color:var(--muted);display:flex;justify-content:center}
 .vl-go svg{width:18px;height:18px}
+.vl-st{display:flex;justify-content:center}
 .vl-st .stwrap,.vl-st .pill{max-width:100%}
 .cars:has(>:only-child),.sales:has(>:only-child){grid-template-columns:minmax(0,520px)}
 .car{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--ink);transition:border-color .15s}
@@ -664,7 +667,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="32.4";
+const APP_VERSION="32.5";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -739,7 +742,8 @@ function tlItem(e,v,edit){if(e.virtual)return'<div class="tl achat"><div class="
     '<div class="tlhd"><b>'+esc(e.type)+'</b>'+(e.montant?'<span class="tlamt num">'+eur(num(e.montant))+'</span>':'')+(edit?'<button class="x" data-act="jdel" data-id="'+e.id+'" aria-label="Supprimer cette entrée">×</button>':'')+'</div>'+
     '<div class="tlmeta"><span class="tldate">'+fdate(e.date)+'</span></div>'+(()=>{const a=aVenir(e,v);return a?'<div class="tlbadges">'+a+'</div>':''})()+
     (e.texte?'<div class="tltxt">'+esc(e.texte)+'</div>':'')+(e.type==="Statut"?'':'<div class="jfs" data-jf="'+e.id+'" data-edit="'+(v.demo?0:1)+'">'+jFacts(v,e,!v.demo)+'</div>')+'</div></div>'}
-const vnum=v=>v&&v.num?"#"+String(v.num).padStart(4,"0"):"";
+const vyear=v=>{if(v&&v.createdAt){const y=new Date(v.createdAt).getFullYear();if(y>2000)return y}const d=v&&(v.dateAchat||v.dateVente);if(d&&/^\d{4}/.test(String(d)))return +String(d).slice(0,4);return new Date().getFullYear()};
+const vnum=v=>v&&v.num?vyear(v)+"-"+String(v.num).padStart(4,"0"):"";
 function numeroter(){const L=S.vehicles.filter(v=>!v.demo);let max=L.reduce((m,v)=>Math.max(m,num(v.num)),0);const sans=L.filter(v=>!num(v.num)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)||(a.dateAchat||"").localeCompare(b.dateAchat||""));sans.forEach(v=>{v.num=++max;persistVehicle(v,true)})}
 const foldDGet=()=>FOLDD||(FOLDD=[...document.querySelectorAll("#app .ficheone > .card > h2")].map(h=>(h.textContent||"").replace(/·.*$/,"").trim()));
 const foldDSet=a=>{FOLDD=a};
@@ -2123,7 +2127,7 @@ function vGarage(){
   return h;
 }
 function vehTable(items){
-  const head='<div class="vln vlhead"><div class="vl-ph"></div><div class="vl-id">Véhicule</div><div class="vl-spec">Caractéristiques</div><div class="vl-st">Statut</div><div class="vl-cli">Client</div><div class="vl-fin">Finances</div><div class="vl-age">Stock</div><div class="vl-go"></div></div>';
+  const head='<div class="vln vlhead"><div class="vl-ph"></div><div class="vl-id">Véhicule</div><div class="vl-ref">Réf.</div><div class="vl-spec">Caractéristiques</div><div class="vl-st">Statut</div><div class="vl-cli">Client</div><div class="vl-fin">Finances</div><div class="vl-age">Stock</div><div class="vl-go"></div></div>';
   return '<div class="vtbl">'+head+items.map(vehLine).join("")+'</div>';
 }
 function vehLine(v){
@@ -2136,8 +2140,9 @@ function vehLine(v){
   const coutVal=eur(v.statut==="reperage"?c.achat:c.cout);
   const cli=clientNomV(v);
   return '<div class="vln st-'+v.statut+'" role="link" tabindex="0" data-open="'+v.id+'">'+
-    '<div class="vl-ph">'+thumb+(v.num?'<span class="vl-num">'+vnum(v)+'</span>':'')+(v.demo?'<span class="vl-demo">Exemple</span>':'')+'</div>'+
+    '<div class="vl-ph">'+thumb+(v.demo?'<span class="vl-demo">Exemple</span>':'')+'</div>'+
     '<div class="vl-id"><b>'+esc(v.marque)+' '+esc(v.modele)+'</b>'+(v.moteur?'<span class="vl-sub">'+esc(v.moteur)+'</span>':'')+(v.plaque?'<span class="vl-plaque">'+esc(v.plaque)+'</span>':'')+'</div>'+
+    '<div class="vl-ref">'+(v.num?'<span class="vref">'+vnum(v)+'</span>':'<span class="vl-mut">—</span>')+'</div>'+
     '<div class="vl-spec num">'+(v.boite?'<span>'+esc(v.boite)+'</span>':'')+'<span>'+esc(v.annee||"—")+' · '+kmFmt(v.km)+'</span>'+(v.carburant?'<span class="vl-mut">'+esc(v.carburant)+'</span>':'')+'</div>'+
     '<div class="vl-st">'+(v.demo?'<span class="pill st-'+v.statut+'">'+stLabel(v.statut)+'</span>':stSelect(v))+'</div>'+
     '<div class="vl-cli">'+(cli?'<span class="vl-av">'+esc((cli.trim()[0]||"?").toUpperCase())+'</span><span class="vl-cn">'+esc(cli)+'</span>':'<span class="vl-mut">—</span>')+'</div>'+
