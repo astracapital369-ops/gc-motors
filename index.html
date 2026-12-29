@@ -201,7 +201,7 @@ nav.side{background:var(--surface);border-right:1px solid var(--line);padding:20
 .dtlist{display:none}.dtrow{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}.dtrow:first-child{border-top:0}.dtr1{display:flex;justify-content:space-between;gap:10px;font-size:15px}.dtr1 .num{font-weight:700}.dtr2{font-size:13px;color:var(--muted)}.dtr3{display:flex;align-items:center;gap:8px;margin-top:4px}.dtsp{flex:1}
 @media(max-width:980px){.dth p.note{font-size:12.5px}}
 .dtpay{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fef3c7;color:#92400e;white-space:nowrap}.dtpay.ok{background:#dcfce7;color:#166534}
-.modal.agrqmod,.modal.agmod{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);background:rgba(15,18,25,.35)}
+.modal.agrqmod,.modal.agmod{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);background:rgba(10,12,16,.34)}
 .rqlieu b{color:var(--ink);font-weight:600}.rqkm{color:#e11419;font-weight:700;white-space:nowrap}
 .rvcal{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);margin-top:4px}
 .rvch{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.rvch b{font-size:15px}.rvch .btn{min-width:34px;justify-content:center}
@@ -694,7 +694,7 @@ table.data tfoot td{font-weight:600;border-top:2px solid var(--line)}
 table.data a{color:var(--ink);font-weight:500}
 .chart svg{width:100%;height:auto;display:block}
 .chart text{fill:var(--muted);font:11px var(--body)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));z-index:50;overscroll-behavior:contain;overflow:hidden;touch-action:none}
+.modal{position:fixed;inset:0;background:rgba(10,12,16,.34);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));z-index:50;overscroll-behavior:contain;overflow:hidden;touch-action:none}
 .modal .card{max-width:440px;width:100%;max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-sizing:border-box}
 .addchoice{margin:2px 0 8px}
 .addchoice .seg{max-width:520px}
@@ -786,7 +786,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="37.1";
+const APP_VERSION="37.2";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
