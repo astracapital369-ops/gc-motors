@@ -504,13 +504,16 @@ button.avenir{border:none;cursor:pointer;font-family:inherit}.avenir.mk{color:va
 .vln:focus-visible{outline:2px solid #e11419;outline-offset:2px}
 .vln.st-en_vente{border-left-color:#16a34a}.vln.st-depot{border-left-color:#7c3aed}.vln.st-preparation{border-left-color:#ea580c}.vln.st-achete{border-left-color:#0891b2}.vln.st-reperage{border-left-color:#64748b}.vln.st-vendu{border-left-color:var(--ink)}
 .vln>div{text-align:center}
-.vlhead{background:transparent;border:0;min-width:1200px;padding:0 14px 0 12px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);cursor:default}
+.vlhead{background:transparent;border:0;min-width:1200px;padding:0 14px 2px 12px;margin-bottom:-4px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);cursor:default}
 .vlhead:hover{box-shadow:none;border:0}
+.vlhead .vl-ph{background:none;border:0;height:auto}
+.vlhead .vl-id{text-align:left}
 .vl-ph{position:relative;width:88px;height:60px;border-radius:9px;overflow:hidden;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--muted);justify-self:center}
 .vl-ph img{width:100%;height:100%;object-fit:cover;display:block}
 .vl-ph .vlico{width:30px;height:30px;opacity:.5}
 .vl-demo{position:absolute;top:4px;right:4px;background:#e11419;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px}
-.vl-id{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.vl-id{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;text-align:left}
+.vln>.vl-id{text-align:left}
 .vl-id b{font-family:var(--display);font-size:16.5px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .vl-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .vl-plaque{margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.05em;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
@@ -667,7 +670,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="32.5";
+const APP_VERSION="32.6";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
