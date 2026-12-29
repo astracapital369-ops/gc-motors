@@ -588,9 +588,8 @@ button.avenir{border:none;cursor:pointer;font-family:inherit}.avenir.mk{color:va
 .tl-step.done::before{background:var(--good)}
 .tl-node{width:28px;height:28px;border-radius:50%;background:var(--surface-2);border:2px solid var(--line);display:grid;place-items:center;color:#fff;position:relative;z-index:1;transition:background .2s,border-color .2s}
 .tl-step.done .tl-node{background:var(--good);border-color:var(--good)}
-.tl-step.cur .tl-node{border-color:var(--good);box-shadow:0 0 0 4px var(--good-soft,rgba(34,197,94,.18))}
 .tl-lab{font-size:12px;font-weight:600;margin-top:9px;line-height:1.25;color:var(--muted);max-width:110px}
-.tl-step.done .tl-lab,.tl-step.cur .tl-lab{color:var(--ink)}
+.tl-step.done .tl-lab{color:var(--ink)}
 .tl-date{font-size:11px;color:var(--muted);margin-top:3px}
 .tl-sub{font-size:11px;font-weight:600;color:var(--accent);margin-top:2px}
 .fhc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
@@ -783,7 +782,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="35.9";
+const APP_VERSION="36.0";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -2738,7 +2737,7 @@ function timelineHtml(v){
     '<div class="tl-hero-main"><h1 class="tl-title">'+title+'</h1>'+
     (plate?'<div class="tl-plate">'+plateIc+'<span>'+plate+'</span></div>':"")+
     (chips?'<div class="tl-chips">'+chips+'</div>':"")+'</div></div>';
-  const tl='<div class="tline-wrap"><div class="tline">'+fTimeline(v).map(s=>'<div class="tl-step'+(s.done?' done':'')+(s.cur?' cur':'')+'"><div class="tl-node">'+(s.done?chk:'')+'</div><div class="tl-lab">'+esc(s.l)+'</div>'+(s.d?'<div class="tl-date">'+fdNum(s.d)+'</div>':'')+(s.sub?'<div class="tl-sub">'+esc(s.sub)+'</div>':'')+'</div>').join('')+'</div></div>';
+  const tl='<div class="tline-wrap"><div class="tline">'+fTimeline(v).map(s=>'<div class="tl-step'+(s.done?' done':'')+(s.cur?' cur':'')+'"><div class="tl-node">'+(s.done?chk:'')+'</div><div class="tl-lab">'+esc(s.l)+'</div>'+(s.done&&s.d?'<div class="tl-date">'+fdNum(s.d)+'</div>':'')+(s.done&&s.sub?'<div class="tl-sub">'+esc(s.sub)+'</div>':'')+'</div>').join('')+'</div></div>';
   return '<div class="card tlcard">'+hero+tl+'</div>';
 }
 function vDetails(r){
