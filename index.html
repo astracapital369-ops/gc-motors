@@ -735,7 +735,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="33.9";
+const APP_VERSION="34.0";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -989,16 +989,17 @@ function docsHtml(v){
   const it=(ico,t,sub,act,st,del)=>{if(st==="ok")nOk++;if(st==="todo")nTodo++;const m=/data-factopen="([^"]+)"/.exec(act||"");del=del||(m&&!v.demo?m[1]:"");return(del?'<div class="docw">':'')+'<button type="button" class="doc'+(st?" "+st:"")+'" '+act+'><span class="dico">'+(st==="ok"?"✓":ico)+'</span><span class="dtx"><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(st==="ok"?'<span class="dst ok">OK</span>':st==="todo"?'<span class="dst todo">À faire</span>':'<span class="dgo">›</span>')+'</button>'+(del?'<button type="button" class="dx" '+(del[0]==="@"?'data-docdel="'+del.slice(1)+'"':'data-factdel="'+del+'"')+' aria-label="Supprimer ce document">×</button></div>':'')};
   const fdC=f=>fdate(new Date(f.createdAt).toISOString().slice(0,10));
   const add=(k,t,big)=>'<label class="docadd'+(big?" todo":"")+'">+ '+t+'<input type="file" class="vh" data-docin="'+k+'" data-v="'+v.id+'" accept="image/*,application/pdf" multiple></label>';
-  const gVente=[],gAchat=[],gGarage=[],gAutres=[];
+  const gVente=[],gAchat=[],gGarage=[],gMarketing=[],gAutres=[];
   // VENTE
   gVente.push((v.statut==="vendu"&&!v.demo?(()=>{const LL=L||[],ng=LL.filter(f=>f.jId||f.garage).length;return '<button type="button" class="doc dossv" data-act="dossierv"><span class="dico">📁</span><span class="dtx"><b>Dossier de vente</b><small>'+[v.factNum?"Facture":"",v.bdcNum?"bon de commande":"",ng?ng+" facture"+(ng>1?"s":"")+" d'entretien":"","suivi du véhicule"].filter(Boolean).join(" · ")+'</small></span></button>'})():"")+(v.bdcNum?it("BDC","Bon de commande n° "+esc(v.bdcNum),((L||[]).some(f=>f.cat==="bdc")?"Importé · ":"")+(v.bdcDate?fdate(v.bdcDate):"")+(clientNomV(v)?" · "+esc(clientNomV(v)):"")+(()=>{const g=(v.sigs||{}).bdc||{};const n=(g.client?1:0)+(g.moi?1:0);return n===2?" · signé":n===1?(g.client?" · ta signature manque":" · signature du client à faire"):""})(),'data-act="pdfbdc"',"ok",v.demo?"":"@bdc"):(v.statut==="vendu"?it("BDC","Bon de commande","Pas encore créé : touche pour le créer",'data-act="bdc"',"todo"):it("BDC","Bon de commande","Créé au passage en « Vendu »","",""))));
   if(v.factNum)gVente.push(it("FAC","Facture n° "+esc(v.factNum),((L||[]).some(f=>f.cat==="facturev")?"Importée · ":"")+(v.factDate?fdate(v.factDate):"")+" · régime de la marge",(()=>{const f=(L||[]).find(x=>x.cat==="facturev");return f?'data-factopen="'+f.id+'"':'data-act="pdffact"'})(),"ok",v.demo?"":"@fact"));else if(v.statut==="vendu")gVente.push(it("FAC","Facture","Pas encore créée : touche pour la créer",'data-act="pdffact"',"todo"));else gVente.push(it("FAC","Facture","À créer à la livraison, une fois la voiture vendue et payée",'data-act="pdffact"',""));
   if(v.reprise&&v.reprise.on&&!v.demo)gVente.push(it("REP","Bon de reprise",esc(v.reprise.mod||"Véhicule repris")+" · "+eur(num(v.reprise.prix))+" déduit du prix",'data-act="pdfrep"',"ok","@reprise"));
   if(v.statut==="vendu"&&v.dateVente){const f=finGarantie(v),enc=f&&f>=today();gVente.push('<div class="doc ro info"><span class="dico">G</span><span class="dtx"><b>'+garLabel(v)+'</b><small>'+(f?(enc?"En cours jusqu'au ":"Terminée le ")+fdate(f):(v.clientType==="pro"?"Vente entre professionnels":""))+'</small></span></div>')}
-  // AUTRES (générés à la demande)
-  gAutres.push(it("PDF","Fiche détails du véhicule","Caractéristiques, options et photos",'data-act="pdf"'));
-  if(v.statut!=="vendu")gAutres.push(it("TXT","Texte d'annonce","Prêt à copier pour 2ememain ou AutoScout24",'data-act="annonce"'));
-  if(!L){const tabsL=[["achat",v.depot?"Dépôt-vente":"Achat"],["vente","Vente"],["garage","Garage / frais"],["autres","Autres"]];return '<div class="dsum">Chargement…</div><div class="doctabs">'+tabsL.map(g=>'<button type="button" data-doctab="'+g[0]+'"'+(g[0]===(docTab||"achat")?' class="on"':'')+'>'+g[1]+'</button>').join("")+'</div><p class="note" style="margin-top:12px">Chargement des documents…</p>'}
+  // MARKETING (générés à la demande)
+  gMarketing.push(it("AFF","Affiche vitrine (prix)","À poser dans le véhicule : prix, specs et points forts",'data-act="affiche"'));
+  gMarketing.push(it("PDF","Fiche détails du véhicule","Caractéristiques, options et photos",'data-act="pdf"'));
+  gMarketing.push(it("TXT","Texte d'annonce","Prêt à copier pour 2ememain ou AutoScout24",'data-act="annonce"'));
+  if(!L){const tabsL=[["achat",v.depot?"Dépôt-vente":"Achat"],["vente","Vente"],["garage","Frais / réparation"],["marketing","Marketing"],["autres","Documents"]];return '<div class="dsum">Chargement…</div><div class="doctabs">'+tabsL.map(g=>'<button type="button" data-doctab="'+g[0]+'"'+(g[0]===(docTab||"achat")?' class="on"':'')+'>'+g[1]+'</button>').join("")+'</div><p class="note" style="margin-top:12px">Chargement des documents…</p>'}
   const ach=L.filter(f=>!f.jId&&!f.garage&&(!f.cat||f.cat==="achat")&&!(f.cat==="achat"&&/^Contrat-achat-/.test(f.name||""))),gar=L.filter(f=>f.jId||f.garage),aut=L.filter(f=>f.cat==="autre"),sig=L.filter(f=>f.cat==="contrat"||(f.cat==="achat"&&/^Contrat-achat-/.test(f.name||""))).slice(0,1),sgC=(v.sigs||{}).contrat||{},sgOk=sgC.vendeur&&sgC.moi;
   // ACHAT / DÉPÔT
   if(v.depot&&!v.demo)gAchat.push(it("DV","Contrat de dépôt-vente",esc(depNomV(v)||"Propriétaire")+" · "+(v.statut==="vendu"?"décompte inclus":"commission "+eur(depComm(v,num(v.prixAffiche)||num(v.depot.prix)))),'data-act="pdfdepot"',"ok")+((L||[]).some(f=>f.cat==="remise")?(()=>{const f=(L||[]).find(x=>x.cat==="remise");return it("EDL","État des lieux · remise","Signé à l'entrée · "+fdC(f),'data-factopen="'+f.id+'"',"ok")})():it("EDL","État des lieux · remise","À créer et faire signer à la remise",'data-act="pdfremise"',"todo"))+it("✎","Modifier le dépôt-vente","Prix, commission, durée, propriétaire",'data-act="depotedit"',""));
@@ -1007,8 +1008,9 @@ function docsHtml(v){
   else if(!pro&&!ach.length){if(rp0)gAchat.push(it("CA","Contrat d'achat","À faire le jour de l'achat",'data-act="pdfachat"',""));else{nTodo++;gAchat.push('<div class="doc ro todo"><span class="dico">CA</span><span class="dtx" data-act="pdfachat" style="cursor:pointer"><b>Contrat d\'achat</b><small>Touche ici pour le créer et le faire signer</small></span>'+inp("contrat")+'</div>')}}
   gAchat.push(ach.map(f=>it(f.mime==="application/pdf"?"PDF":"IMG",pro?"Facture du vendeur":"Facture d'achat",esc(f.name||"")+" · "+fdC(f),'data-factopen="'+f.id+'"',"ok")).join(""));
   if(!v.depot&&pro&&!ach.length){if(rp0)gAchat.push(it("FA","Facture du vendeur","À demander au garage le jour de l'achat","",""));else{nTodo++;gAchat.push('<div class="doc ro todo"><span class="dico">FA</span><span class="dtx"><b>Facture du vendeur</b><small>Demande sa facture au garage et ajoute-la ici</small></span>'+inp("achat")+'</div>')}}
-  // GARAGE
+  // FRAIS / RÉPARATION
   const manq=(v.journal||[]).filter(e=>e.type!=="Statut"&&num(e.montant)&&(e.fait||(e.date&&e.date<today()))&&!L.some(f=>f.jId===e.id));
+  if(!v.demo)gGarage.push('<div class="jform"><div class="form"><label class="f">Date<input class="jin j-date" type="date" value="'+today()+'"></label><label class="f">Thème<select class="jin j-type">'+SUIVI_THEMES.map(x=>'<option>'+x+'</option>').join("")+'</select></label><label class="f full">Détail (facultatif)<input class="jin j-texte" placeholder="ex. Disques + plaquettes, vidange…"></label><label class="f">Montant (€)<input class="jin j-montant" type="number" inputmode="decimal" placeholder="facultatif"></label></div><button class="btn primary" style="margin-top:10px" data-act="jadd">+ Ajouter un frais / une réparation</button></div><div class="dsub" style="margin-top:14px">Factures et réparations</div>');
   gGarage.push(gar.map(f=>{const e=(v.journal||[]).find(x=>x.id===f.jId);return it(f.mime==="application/pdf"?"PDF":"IMG",esc(e?e.type+(e.texte?" · "+e.texte:""):(f.name||"Facture de garage")),(e?fdate(e.date):fdC(f))+(e&&e.montant?" · "+eur(num(e.montant)):""),'data-factopen="'+f.id+'"',"ok")}).join(""));
   gGarage.push(manq.map(e=>'<div class="doc ro todo"><span class="dico">!</span><span class="dtx"><b>'+esc(e.type+(e.texte?" · "+e.texte:""))+'</b><small>'+fdate(e.date)+' · '+eur(num(e.montant))+' · facture manquante</small></span><label class="dst todo addin">+ Ajouter<input type="file" class="vh" data-jfin="'+e.id+'" data-v="'+v.id+'" accept="image/*,application/pdf" multiple></label></div>').join(""));
   manq.forEach(()=>nTodo++);
@@ -1018,7 +1020,7 @@ function docsHtml(v){
   gAutres.push(aut.length?aut.map(f=>it(f.mime==="application/pdf"?"PDF":"IMG",esc(f.name||"Document"),fdC(f),'data-factopen="'+f.id+'"',"ok")).join(""):'<p class="note">CT, Car-Pass, certificat de conformité, assurance…</p>');
   gAutres.push(add("autre","Ajouter un document"));
   // Assemblage en onglets
-  const groups=[["achat",v.depot?"Dépôt-vente":"Achat",gAchat.join("")],["vente","Vente",gVente.join("")],["garage","Garage / frais",gGarage.join("")],["autres","Autres",gAutres.join("")]];
+  const groups=[["achat",v.depot?"Dépôt-vente":"Achat",gAchat.join("")],["vente","Vente",gVente.join("")],["garage","Frais / réparation",gGarage.join("")],["marketing","Marketing",gMarketing.join("")],["autres","Documents",gAutres.join("")]];
   const tab=groups.some(g=>g[0]===docTab)?docTab:"achat";
   let h='<div class="dsum"><span class="dst ok">'+nOk+' OK</span>'+(nTodo?'<span class="dst todo">'+nTodo+' à faire</span>':'<span class="note">Rien à faire</span>')+'</div>';
   h+='<div class="doctabs">'+groups.map(g=>'<button type="button" data-doctab="'+g[0]+'"'+(g[0]===tab?' class="on"':'')+'>'+g[1]+'</button>').join("")+'</div>';
@@ -2315,9 +2317,9 @@ function vFiche(r){
   const libres=(v.frais||[]);
   const J=suiviList(v);
   h+='<div class="card">'+step(4,"Frais et suivi véhicule")+
-     (v.demo?"":'<div class="jform"><div class="form"><label class="f">Date<input id="j-date" type="date" value="'+today()+'"></label><label class="f">Type<select id="j-type">'+JTYPES.map(x=>'<option>'+x+'</option>').join("")+'</select></label>'+
-     '<label class="f full">Ce qui s\'est passé<input id="j-texte" placeholder="ex. Disques et plaquettes changés au garage partenaire"></label>'+
-     '<label class="f">Montant (€, compté dans les frais)<input id="j-montant" type="number" inputmode="decimal" placeholder="facultatif"></label></div>'+
+     (v.demo?"":'<div class="jform"><div class="form"><label class="f">Date<input class="jin j-date" type="date" value="'+today()+'"></label><label class="f">Type<select class="jin j-type">'+JTYPES.map(x=>'<option>'+x+'</option>').join("")+'</select></label>'+
+     '<label class="f full">Ce qui s\'est passé<input class="jin j-texte" placeholder="ex. Disques et plaquettes changés au garage partenaire"></label>'+
+     '<label class="f">Montant (€, compté dans les frais)<input class="jin j-montant" type="number" inputmode="decimal" placeholder="facultatif"></label></div>'+
      '<button class="btn primary" style="margin-top:10px" data-act="jadd">+ Ajouter au suivi</button></div>')+
      (J.length?'<div class="timeline">'+J.map(e=>tlItem(e,v,!v.demo)).join("")+'</div>':'<p class="note" style="margin-top:12px">Aucune entrée pour l\'instant : ajoute ici les réparations, l\'entretien, le CT…</p>')+
      '<div class="row total" style="display:flex;justify-content:space-between;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-weight:600"><span>Total des frais</span><span class="num" id="vfraistotal">'+eur(fraisTotal(v))+'</span></div></div>';
@@ -2339,6 +2341,50 @@ let jsPdfP=null;
 function loadJsPdf(){if(window.jspdf)return Promise.resolve();if(jsPdfP)return jsPdfP;jsPdfP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";sc.onload=()=>res();sc.onerror=()=>{jsPdfP=null;rej(new Error("jspdf"))};document.head.appendChild(sc)});return jsPdfP}
 function imgDims(src){return new Promise(res=>{const i=new Image();i.onload=()=>res({w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>res(null);i.src=src})}
 function urlToData(u){return fetch(u).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})).catch(()=>null)}
+async function afficheVitrinePdf(v){
+  toast("Création de l'affiche…");
+  try{await loadJsPdf()}catch(e){toast("Connexion nécessaire pour créer le PDF.");return null}
+  let photos=[];try{photos=photoCache[v.id]&&photoCache[v.id].length?photoCache[v.id]:await photosFor(v.id)}catch(e){}
+  const T=x=>String(x??"").replace(/[  ]/g," ").replace(/[’]/g,"'").replace(/[«»]/g,'"');
+  const st=S.settings,ent=entNomV();
+  const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  const M=16,R=194,pw=R-M;
+  const red=[225,20,25],ink=[20,24,32],muted=[110,116,130],line=[220,223,230],soft=[244,245,248];
+  const car=await pdfCar();
+  pdfBandeau(doc,car);
+  doc.setTextColor(...ink);doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text(T(ent),M,15);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(...muted);doc.text("Véhicule d'occasion",M,20.5);
+  let y=42;
+  if(photos.length){const d=await imgDims(photos[0].full);let ph=d?pw*d.h/d.w:pw*0.6;ph=Math.min(ph,78);let w=d?ph*d.w/d.h:pw;if(w>pw)w=pw;doc.setFillColor(...soft);doc.roundedRect(M,y,pw,ph,3,3,"F");doc.addImage(photos[0].full,"JPEG",M+(pw-w)/2,y,w,ph,undefined,"FAST");y+=ph+8}
+  doc.setTextColor(...ink);doc.setFont("helvetica","bold");doc.setFontSize(26);
+  const titre=T([v.marque,v.modele].filter(Boolean).join(" "))||"Véhicule";doc.text(doc.splitTextToSize(titre,pw)[0],M,y);y+=8.5;
+  if(v.moteur){doc.setFont("helvetica","normal");doc.setFontSize(12.5);doc.setTextColor(...muted);doc.text(doc.splitTextToSize(T(v.moteur),pw)[0],M,y);y+=8}
+  y+=3;
+  const chips=[[v.annee,"Année"],[v.km?fmtNum(num(v.km)).replace(",00","")+" km":"","Kilométrage"],[v.carburant,"Carburant"],[v.boite,"Boîte"],[v.puissance?Math.round(num(v.puissance)*1.35962)+" ch":"","Puissance"]].filter(c=>c[0]);
+  if(chips.length){const cw=(pw-(chips.length-1)*4)/chips.length,chh=18;
+    chips.forEach((c,i)=>{const x=M+i*(cw+4);doc.setFillColor(...soft);doc.roundedRect(x,y,cw,chh,2,2,"F");doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...ink);doc.text(T(String(c[0])),x+cw/2,y+8,{align:"center",maxWidth:cw-3});doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...muted);doc.text(T(c[1]),x+cw/2,y+13.5,{align:"center"})});
+    y+=chh+11}
+  const prix=num(v.prixAffiche);
+  doc.setFillColor(...red);doc.roundedRect(M,y,pw,27,3,3,"F");
+  doc.setTextColor(255,255,255);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text("PRIX",M+9,y+10);
+  doc.setFont("helvetica","bold");doc.setFontSize(25);doc.text(prix?eur(prix).replace(/[\u00a0\u202f\u2009\u2007]/g," "):"Sur demande",R-9,y+18,{align:"right"});
+  y+=36;
+  if((v.options||[]).length){doc.setTextColor(...ink);doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text("Points forts",M,y);y+=7.5;
+    doc.setFont("helvetica","normal");doc.setFontSize(10.5);
+    const opts=v.options.slice(0,6),cols=2,ocw=pw/cols;
+    for(let i=0;i<opts.length;i++){const r=Math.floor(i/cols),yy=y+r*6.4;doc.setFillColor(...red);doc.circle(M+(i%cols)*ocw+1.4,yy-1.3,1,"F");doc.setTextColor(...ink);doc.text(doc.splitTextToSize(T(opts[i]),ocw-8)[0],M+(i%cols)*ocw+5,yy)}
+    y+=Math.ceil(opts.length/cols)*6.4+7}
+  const g=num(st.dureeGarantie)||12;
+  doc.setFillColor(...soft);doc.roundedRect(M,y,pw,17,2,2,"F");
+  doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...ink);doc.text("Garantie "+g+" mois · Car-Pass · Contrôle technique",M+9,y+7);
+  doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(...muted);doc.text("Véhicule contrôlé et préparé avant la vente.",M+9,y+12.5);
+  doc.setDrawColor(...line);doc.line(M,273,R,273);
+  doc.setFont("helvetica","bold");doc.setFontSize(11.5);doc.setTextColor(...ink);doc.text(T(ent),M,281);
+  doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...muted);doc.text(T([st.entTel,st.entEmail,st.entWeb].filter(Boolean).join("   ·   ")),M,287);
+  const name=("Affiche "+(v.marque||"")+" "+(v.modele||"")).trim().replace(/[^\w\-. àâäéèêëîïôöùûüç]/gi,"").replace(/\s+/g,"-")+".pdf";
+  return{blob:doc.output("blob"),name,titre:"Affiche vitrine",doc};
+}
+
 async function fichePdf(v){
   toast("Création du PDF…");
   try{await loadJsPdf()}catch(e){toast("Connexion nécessaire pour créer le PDF.");return}
@@ -2590,7 +2636,7 @@ function finBody(v,c){const vendu=v.statut==="vendu",tx=num(S.settings.tva)||21;
     '<div class="subbox"><div class="subl">Estimation des frais</div><div class="calc">'+est.map(e=>row(e[0],eur(e[1]))).join("")+'<div class="row total"><span>Total estimé</span><span class="num">'+eur(tot)+'</span></div></div></div></div>'+
     '<p class="note" style="margin-top:10px">TVA au régime de la marge : elle ne porte que sur ta marge (vente − revient). Marge nette = marge brute − TVA − frais. L\'estimation est une moyenne indicative (nettoyage exclu, fait en interne).</p>';}
 function suiviBody(v){const J=suiviList(v);
-  return (v.demo?'<p class="note">Le suivi des frais s\'ajoute sur tes propres voitures.</p>':'<div class="jform"><div class="form"><label class="f">Date<input id="j-date" type="date" value="'+today()+'"></label><label class="f">Thème<select id="j-type">'+SUIVI_THEMES.map(x=>'<option>'+x+'</option>').join("")+'</select></label><label class="f full">Détail (facultatif)<input id="j-texte" placeholder="ex. Disques + plaquettes, vidange…"></label><label class="f">Montant (€)<input id="j-montant" type="number" inputmode="decimal" placeholder="facultatif"></label></div><button class="btn primary" style="margin-top:10px" data-act="jadd">+ Ajouter un frais</button></div>')+
+  return (v.demo?'<p class="note">Le suivi des frais s\'ajoute sur tes propres voitures.</p>':'<div class="jform"><div class="form"><label class="f">Date<input class="jin j-date" type="date" value="'+today()+'"></label><label class="f">Thème<select class="jin j-type">'+SUIVI_THEMES.map(x=>'<option>'+x+'</option>').join("")+'</select></label><label class="f full">Détail (facultatif)<input class="jin j-texte" placeholder="ex. Disques + plaquettes, vidange…"></label><label class="f">Montant (€)<input class="jin j-montant" type="number" inputmode="decimal" placeholder="facultatif"></label></div><button class="btn primary" style="margin-top:10px" data-act="jadd">+ Ajouter un frais</button></div>')+
     (J.length?'<div class="timeline" style="margin-top:12px">'+J.map(e=>tlItem(e,v,!v.demo)).join("")+'</div>':'<p class="note" style="margin-top:12px">Aucun frais : ajoute nettoyage, Car-Pass, entretien, réparation, pneus, carrosserie… Chaque frais peut recevoir sa facture.</p>')+
     '<div class="row total" style="display:flex;justify-content:space-between;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-weight:600"><span>Total des frais</span><span class="num">'+eur(fraisTotal(v))+'</span></div>';}
 function vendeurBody(v){let h="";
@@ -4086,6 +4132,7 @@ document.addEventListener("click",async e=>{
   else if(act==="addfrais"&&v&&!v.demo){v.frais.push({id:newId(),cat:"Réparation",libelle:"",montant:""});persistVehicle(v,true);render();const ins=document.querySelectorAll('[data-k="montant"]');ins.length&&ins[ins.length-1].focus()}
   else if(act==="viewph"&&v){openLb(v,+b.dataset.i)}
   else if(act==="pdf"&&v){apercuPdf(v)}
+  else if(act==="affiche"&&v){const r=await afficheVitrinePdf(v);if(r)apercuGen(r,r.titre)}
   else if(act==="pdfbdc"&&v){apercuPdf(v,"bdc")}
   else if(act==="pdffact"&&v){if(v.demo){toast("Ajoute d'abord la voiture à ton garage.");return}if(v.statut!=="vendu"&&!v.factNum){toast("La facture se crée une fois la voiture passée en « Vendu », à la livraison.");return}if(!num(v.prixVente)&&!num(v.prixAffiche)){toast("Indique d'abord le prix de vente final.");return}factureModal(v)}
   else if(act==="pdfachat"&&v){if(v.demo){toast("Ajoute d'abord la voiture à ton garage.");return}
@@ -4134,7 +4181,7 @@ document.addEventListener("click",async e=>{
   else if(act==="godocs"){e.preventDefault();const d=$("#ddocs");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})}
   else if(act==="bdcv"){const vv=curVeh(b.dataset.id);if(vv&&!vv.demo)demanderBdc(vv)}
   else if(act==="bdc"&&v){if(v.demo){toast("Ajoute d'abord la voiture à ton garage (bouton Modifier).");return}demanderBdc(v)}
-  else if(act==="jadd"&&v&&!v.demo){const texte=$("#j-texte").value.trim(),type=$("#j-type").value,date=$("#j-date").value||today(),m=numOrNull($("#j-montant").value);
+  else if(act==="jadd"&&v&&!v.demo){const box=b.closest(".jform")||document,g=c=>{const el=box.querySelector("."+c);return el?el.value:""};const texte=g("j-texte").trim(),type=g("j-type")||"Autre",date=g("j-date")||today(),m=numOrNull(g("j-montant"));
     if(!texte&&m==null){toast("Écris ce qui s'est passé ou un montant.");return}
     v.journal=v.journal||[];const e={id:newId(),t:Date.now(),date,type,texte,montant:m??""};v.journal.push(e);
     persistVehicle(v,true);const y0=window.scrollY;render();window.scrollTo(0,y0);toast("Ajouté au suivi.")}
@@ -4241,7 +4288,7 @@ document.addEventListener("change",e=>{
   if(r.view==="fiche"&&t.dataset.field==="statut"){const v=curVeh(r.id);if(v&&!v.demo)changerStatut(v,t.value);return}
   if(r.view==="fiche"&&(t.dataset.field||t.dataset.frais)){const v=curVeh(r.id);if(v&&!v.demo){persistVehicle(v,true);if(["dateAchat","prixAchat","source"].includes(t.dataset.field)){const y0=window.scrollY;render();window.scrollTo(0,y0)}}}
 });
-document.addEventListener("focusout",()=>{setTimeout(()=>{if(!editing()&&route().view!=="fiche"&&route().view!=="simulateur"&&route().view!=="reglages")render()},50)});
+document.addEventListener("focusout",()=>{setTimeout(()=>{if(!editing()&&route().view!=="fiche"&&route().view!=="details"&&route().view!=="simulateur"&&route().view!=="reglages")render()},50)});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.open){location.hash="d-"+e.target.dataset.open;return}if(e.key==="Escape"){const had=$("#overlay").innerHTML;$("#overlay").innerHTML="";if(had)render()}});
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-simfrdel]");if(!b||!S.sim)return;delete S.sim.frais[b.dataset.simfrdel];const y0=scrollY;render();scrollTo(0,y0)});
