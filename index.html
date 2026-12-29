@@ -574,6 +574,8 @@ button.avenir{border:none;cursor:pointer;font-family:inherit}.avenir.mk{color:va
 .fhc-photos .dphotos>.dcar{flex:0 0 auto;width:100%;aspect-ratio:16/10;max-height:360px;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;position:relative}
 .fhc-photos .dcar>.dtrack{flex:1;min-height:0}
 .fhc-photos .dcar .dcover{aspect-ratio:auto;height:100%;border-radius:0}
+.fhc-photos .dcover{background:#0f0f12}
+.fhc-photos .dcover img{object-fit:contain}
 .fhc-photos .dphotos>.dcover{flex:0 0 auto;width:100%;aspect-ratio:16/10;max-height:360px;border-radius:12px}
 .fhc-photos .dphotos>.dthumbs{flex:none;padding:8px 0 0}
 .dnav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:none;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2;backdrop-filter:blur(4px);transition:background .15s}
@@ -735,7 +737,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="34.0";
+const APP_VERSION="34.1";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
