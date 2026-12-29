@@ -617,9 +617,10 @@ button.avenir{border:none;cursor:pointer;font-family:inherit}.avenir.mk{color:va
 .fhc-info{padding:18px}
 .fhc-info .kvs{margin-top:0}
 /* Encadré du bas : menu + contenu */
-.ftcard{padding:0;overflow:hidden;display:grid;grid-template-columns:252px minmax(0,1fr)}
-@media(min-width:861px){.ftcard{position:sticky;top:12px;height:calc(100vh - 24px)}}
+.ftcard{padding:0;overflow:visible;display:grid;grid-template-columns:252px minmax(0,1fr)}
+.ftspace{height:0}
 .ftcard .ftabnav{display:flex;flex-direction:column;gap:2px;padding:14px 10px;border-right:1px solid var(--line);overflow-y:auto}
+@media(min-width:861px){.ftcard .ftabnav{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px)}}
 .ftabnav button{display:flex;align-items:center;gap:11px;text-align:left;padding:11px 13px;border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer;width:100%}
 .ftabnav button:hover{background:var(--surface-2)}
 .ftabnav button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
@@ -627,7 +628,7 @@ button.avenir{border:none;cursor:pointer;font-family:inherit}.avenir.mk{color:va
 .ftabnav button.on .fti{color:var(--accent-ink)}
 .ftabnav .fti svg{width:19px;height:19px}
 .ftabmain{padding:18px 20px;min-width:0;min-height:0}
-@media(min-width:861px){.ftabmain{overflow-y:auto}}
+@media(min-width:861px){.ftabmain{max-height:calc(100vh - 24px);overflow-y:auto}}
 .ftabmain>.ftabpane>h2{margin:0 0 14px;font-size:18px}
 .ftabpane{display:none}
 .ftabpane.show{display:block}
@@ -785,7 +786,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="36.9";
+const APP_VERSION="37.0";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -2156,7 +2157,7 @@ function render(){render._up=render._up||{};
   if(r.view==="garage"||r.view==="tableau")list().forEach(v=>{if(v.coverId&&!v.coverHd&&!v.demo&&!render._up[v.id]){render._up[v.id]=1;upgradeCover(v)}});
   if(r.view==="details")foldDetails();
   if(r.view==="fiche"){foldApply();updateCalc();const fv=curVeh(r.id);if(fv)ensurePhotos(fv)}
-  if(r.view==="details"){const dv=curVeh(r.id);if(dv)ensurePhotos(dv)}
+  if(r.view==="details"){const dv=curVeh(r.id);if(dv)ensurePhotos(dv);requestAnimationFrame(sizeFicheTabs)}
   if(r.view==="simulateur")updateSim();
   if(S.cgo&&S.cgo.to===r.view){const m=S.cgo.m;S.cgo=null;setTimeout(()=>{if(m==="add"){const c=app.querySelector(r.view==="plaque"?"#z-veh":"#fg-lib");if(c){c.closest(".card").scrollIntoView({behavior:"smooth",block:"start"});if(r.view==="fraisgen")try{c.focus({preventScroll:true})}catch(_){}}}else{const l=app.querySelector(".zl")||[...app.querySelectorAll(".card")].pop();if(l)l.scrollIntoView({behavior:"smooth",block:"start"})}},60)}
 }
@@ -2790,7 +2791,7 @@ function vDetails(r){
   h+='<div class="ftabpane'+(tab==="suivi"?" show":"")+'" data-pane="suivi"><h2>Suivi véhicule</h2>'+suiviBody(v)+'</div>';
   h+='<div class="ftabpane'+(tab==="vendeur"?" show":"")+'" data-pane="vendeur"><h2>Informations sur le vendeur</h2>'+vendeurBody(v)+'</div>';
   h+='<div class="ftabpane'+(tab==="fichiers"?" show":"")+'" data-pane="fichiers" id="ddocs"><h2>Fichiers</h2>'+(v.demo?'<p class="note">Les documents apparaissent sur tes propres voitures.</p>':'<div id="doclist">'+docsHtml(v)+'</div>')+'</div>';
-  h+='</div></div>';
+  h+='</div></div><div class="ftspace" aria-hidden="true"></div>';
   return h;
 }
 
@@ -4486,8 +4487,16 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset||!t.
   refreshFgFiles();if(ok)toast(ok>1?ok+" factures ajoutées.":"Facture ajoutée.")});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-vtype]");if(!b)return;e.preventDefault();const v=curVeh(route().id);if(!v||v.demo)return;const t=b.dataset.vtype;if((v.vendeurType||"part")===t)return;v.vendeurType=t;persistVehicle(v,true);const y0=scrollY;render();scrollTo(0,y0)},true);
 function fiScrollTop(){const m=document.querySelector(".ftabmain");if(m)m.scrollTop=0}
-document.addEventListener("click",e=>{const ft=e.target.closest("[data-ftab]");if(!ft)return;ficheTab=ft.dataset.ftab;document.querySelectorAll(".ftabnav [data-ftab]").forEach(x=>x.classList.toggle("on",x===ft));document.querySelectorAll(".ftabpane").forEach(pp=>pp.classList.toggle("show",pp.dataset.pane===ficheTab));fiScrollTop()});
-document.addEventListener("click",e=>{const t=e.target.closest("[data-doctab]");if(!t)return;docTab=t.dataset.doctab;document.querySelectorAll(".doctabs [data-doctab]").forEach(x=>x.classList.toggle("on",x===t));document.querySelectorAll(".docpane").forEach(pp=>pp.classList.toggle("show",pp.dataset.docpane===docTab))});
+function sizeFicheTabs(){
+  const card=document.querySelector(".ftcard"),sp=document.querySelector(".ftspace");if(!card||!sp)return;
+  if(window.innerWidth<861){sp.style.height="0px";return}
+  const cap=window.innerHeight-24;
+  const need=cap-Math.round(card.getBoundingClientRect().height);
+  sp.style.height=(need>0?need:0)+"px";
+}
+let _ftResize;window.addEventListener("resize",()=>{clearTimeout(_ftResize);_ftResize=setTimeout(()=>{if(route().view==="details")sizeFicheTabs()},150)});
+document.addEventListener("click",e=>{const ft=e.target.closest("[data-ftab]");if(!ft)return;ficheTab=ft.dataset.ftab;document.querySelectorAll(".ftabnav [data-ftab]").forEach(x=>x.classList.toggle("on",x===ft));document.querySelectorAll(".ftabpane").forEach(pp=>pp.classList.toggle("show",pp.dataset.pane===ficheTab));fiScrollTop();sizeFicheTabs()});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-doctab]");if(!t)return;docTab=t.dataset.doctab;document.querySelectorAll(".doctabs [data-doctab]").forEach(x=>x.classList.toggle("on",x===t));document.querySelectorAll(".docpane").forEach(pp=>pp.classList.toggle("show",pp.dataset.docpane===docTab));sizeFicheTabs()});
 document.addEventListener("change",e=>{const fi=e.target;if(!fi.classList||!fi.classList.contains("j-fact"))return;const drop=fi.closest(".jdrop");if(!drop)return;const n=fi.files&&fi.files[0];drop.classList.toggle("has",!!n);const b=drop.querySelector(".jdrop-tx b"),s=drop.querySelector(".jdrop-tx small");if(b)b.textContent=n?n.name:"Joindre la facture";if(s)s.textContent=n?"Prête à être ajoutée":"Photo ou PDF · facultatif"});
 document.addEventListener("click",e=>{const o=e.target.closest("[data-fgopen],[data-fgfdel]");if(!o)return;e.preventDefault();e.stopPropagation();
   if(o.dataset.fgopen){const f=(fgFiles||[]).find(x=>x.id===o.dataset.fgopen);if(f)openFacture(f);return}
