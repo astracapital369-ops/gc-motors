@@ -570,11 +570,11 @@ button.avenir{border:none;cursor:pointer;font-family:inherit}.avenir.mk{color:va
 .fh-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .fhc-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
 .fhc-photos{padding:18px;border-right:1px solid var(--line);display:flex;flex-direction:column}
-.fhc-photos>.dphotos{flex:1;min-height:250px;display:flex;flex-direction:column}
-.fhc-photos .dphotos>.dcar{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;position:relative}
+.fhc-photos>.dphotos{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.fhc-photos .dphotos>.dcar{width:100%;aspect-ratio:16/10;max-height:100%;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;position:relative}
 .fhc-photos .dcar>.dtrack{flex:1;min-height:0}
 .fhc-photos .dcar .dcover{aspect-ratio:auto;height:100%;border-radius:0}
-.fhc-photos .dphotos>.dcover{flex:1;border-radius:12px;min-height:250px}
+.fhc-photos .dphotos>.dcover{width:100%;aspect-ratio:16/10;max-height:100%;border-radius:12px}
 .fhc-photos .dphotos>.dthumbs{flex:none;padding:8px 0 0}
 .dnav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:none;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2;backdrop-filter:blur(4px);transition:background .15s}
 .dnav:hover{background:rgba(0,0,0,.72)}
@@ -729,7 +729,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="33.5";
+const APP_VERSION="33.6";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -2344,28 +2344,28 @@ async function fichePdf(v){
   const titre=T([v.marque,v.modele].filter(Boolean).join(" "))||"Véhicule";doc.text(doc.splitTextToSize(titre,pw)[0],M,y);
   doc.setFont("helvetica","normal");doc.setFontSize(10.5);doc.setTextColor(...muted);
   doc.text(T([v.moteur,v.annee,v.km?fmtNum(num(v.km)).replace(",00","")+" km":"",v.carburant,v.boite].filter(Boolean).join("  ·  ")),M,y+6.5);y+=12;
-  // photo principale
-  if(photos.length){const d=await imgDims(photos[0].full);let ph=d?pw*d.h/d.w:pw*0.62;ph=Math.min(ph,100);let w=d?ph*d.w/d.h:pw;if(w>pw)w=pw;doc.addImage(photos[0].full,"JPEG",M+(pw-w)/2,y,w,ph,undefined,"FAST");y+=ph+6}
+  // photo de couverture (plus petite)
+  if(photos.length){const d=await imgDims(photos[0].full);let ph=d?pw*d.h/d.w:pw*0.6;ph=Math.min(ph,78);let w=d?ph*d.w/d.h:pw;if(w>pw)w=pw;doc.addImage(photos[0].full,"JPEG",M+(pw-w)/2,y,w,ph,undefined,"FAST");y+=ph+9}
   const sec=t=>{need(14);doc.setTextColor(...ink);doc.setFont("helvetica","bold");doc.setFontSize(12.5);doc.text(T(t),M,y);doc.setDrawColor(...line);doc.line(M,y+2,R,y+2);y+=8};
-  // caractéristiques (mêmes champs que le bon de commande + état)
-  sec("Caractéristiques du véhicule");
+  // autres photos (juste après la couverture)
+  const rest=photos.slice(1);
+  if(rest.length){const cols=3,gap=4,tw=(pw-(cols-1)*gap)/cols,th=tw*0.72;need(th+16);sec("Autres photos");
+    for(let i=0;i<rest.length;i++){if(i%cols===0){need(th+gap)}const x=M+(i%cols)*(tw+gap);const d=await imgDims(rest[i].full);
+      let w=tw,h=th;if(d){const ratio=d.w/d.h;if(ratio>tw/th){h=tw/ratio}else{w=th*ratio}}
+      doc.setFillColor(...grey);doc.rect(x,y,tw,th,"F");doc.addImage(rest[i].full,"JPEG",x+(tw-w)/2,y+(th-h)/2,w,h,undefined,"FAST");
+      if(i%cols===cols-1||i===rest.length-1)y+=th+gap}y+=6}
+  // caractéristiques
+  y+=4;sec("Caractéristiques du véhicule");
   const etat=(ETATS.find(e=>e[0]===v.etat)||[])[1];
   const left=[["Marque",v.marque],["Modèle",v.modele],["Motorisation",v.moteur],["N° de châssis",v.vin],["1re inscription",moisAn(v.premiereImmat)],["Couleur",v.couleur],["Année constr.",v.annee],["Kilométrage",v.km?fmtNum(num(v.km)).replace(",00","")+" km":""]];
   const right=[["Capacité cyl.",v.cylindree?fmtNum(num(v.cylindree)).replace(",00","")+" cm3":""],["Puissance",v.puissance?v.puissance+" kW ("+Math.round(num(v.puissance)*1.35962)+" ch)":""],["Carburant",v.carburant],["Boîte",v.boite],["Euronorm",v.euronorm],["État général",etat],["Carnet d'entretien",v.entretien===false?"Incomplet":"Complet"],["Propriétaires",v.proprios?(v.proprios>=3?"3 et plus":String(v.proprios)):""]];
   const rows=Math.max(left.length,right.length);need(rows*5.6+4);
   doc.setFontSize(9.5);const colW=pw/2;
   for(let i=0;i<rows;i++){const yy=y+i*5.6;if(i%2===0){doc.setFillColor(...grey);doc.rect(M,yy-3.9,pw,5.6,"F")}
-    [[left[i],M+2],[right[i],M+colW+2]].forEach(([p,x])=>{if(!p)return;doc.setFont("helvetica","normal");doc.setTextColor(...muted);doc.text(T(p[0]),x,yy);doc.setFont("helvetica","bold");doc.setTextColor(...ink);doc.text(doc.splitTextToSize(T(p[1]||"—"),colW-36)[0],x+33,yy)})}
-  y+=rows*5.6+5;
-  // galerie des autres photos (plus petites)
-  const rest=photos.slice(1);
-  if(rest.length){const cols=3,gap=4,tw=(pw-(cols-1)*gap)/cols,th=tw*0.72;need(th+16);sec("Autres photos");
-    for(let i=0;i<rest.length;i++){if(i%cols===0){need(th+gap)}const x=M+(i%cols)*(tw+gap);const d=await imgDims(rest[i].full);
-      let w=tw,h=th;if(d){const ratio=d.w/d.h;if(ratio>tw/th){h=tw/ratio}else{w=th*ratio}}
-      doc.setFillColor(...grey);doc.rect(x,y,tw,th,"F");doc.addImage(rest[i].full,"JPEG",x+(tw-w)/2,y+(th-h)/2,w,h,undefined,"FAST");
-      if(i%cols===cols-1||i===rest.length-1)y+=th+gap}}
-  // équipements (en dernier)
-  if((v.options||[]).length){sec("Équipements et options");doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...ink);
+    [[left[i],M+2],[right[i],M+colW+2]].forEach(([p,x])=>{if(!p)return;doc.setFont("helvetica","normal");doc.setTextColor(...muted);doc.text(T(p[0]),x,yy);doc.setFont("helvetica","bold");doc.setTextColor(...ink);doc.text(doc.splitTextToSize(T(p[1]||"\u2014"),colW-36)[0],x+33,yy)})}
+  y+=rows*5.6+7;
+  // équipements (en dernier, nouvelle page au besoin)
+  if((v.options||[]).length){if(y>250)newPage();else y+=2;sec("Équipements et options");doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...ink);
     const cols=2,cw=pw/cols;
     for(let i=0;i<v.options.length;i+=cols){need(5.4);for(let k=0;k<cols&&i+k<v.options.length;k++){const idx=i+k;doc.setFillColor(...blue);doc.circle(M+k*cw+1.5,y-1.2,0.9,"F");doc.text(doc.splitTextToSize(T(v.options[idx]),cw-7)[0],M+k*cw+5,y)}y+=5.4}
     y+=2}
