@@ -783,7 +783,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="34.9";
+const APP_VERSION="35.0";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -3610,6 +3610,25 @@ function autoSpecs(v,force){const lab=v.moteur||"";v.auto=v.auto||{};const set=(
   if(v.carburant!=="Électrique"){const l=lab.match(/(?:^|\s)(\d\.\d{1,2})(?=\s|$|\s*\/)/);if(l){const lit=parseFloat(l[1]);set("cylindree",Math.round(lit*1000)-(lit>=1?2:0))}}
   else if(force||v.auto.cylindree){v.cylindree="";}
   set("euronorm",euroNormeAuto(v.annee,v.carburant,v.premiereImmat))}
+function resetVente(v){
+  const st=S.settings,yy=String(new Date().getFullYear()).slice(2);
+  // purge sale document files (bon de commande, facture, état des lieux de remise)
+  const saleCats=["bdc","facturev","remise"];
+  (factCache[v.id]||[]).filter(f=>saleCats.includes(f.cat)).forEach(f=>deletePhoto(f.id).catch(()=>{}));
+  if(factCache[v.id])factCache[v.id]=factCache[v.id].filter(f=>!saleCats.includes(f.cat));
+  // rollback last sequence numbers so numbering stays clean
+  if(v.bdcNum){const last=yy+"-"+String(num(st.bdcSeq)).padStart(4,"0");if(v.bdcNum===last){st.bdcSeq=Math.max(0,num(st.bdcSeq)-1);persistSettings()}}
+  if(v.factNum){const lastF="F"+yy+"-"+String(num(st.factSeq)).padStart(4,"0");if(v.factNum===lastF){st.factSeq=Math.max(0,num(st.factSeq)-1);persistSettings()}}
+  // remove the trade-in vehicle(s) created for this sale, with their documents
+  S.vehicles.filter(x=>x.repriseFor===v.id).forEach(x=>{(factCache[x.id]||[]).forEach(f=>deletePhoto(f.id).catch(()=>{}));delete factCache[x.id];removeVehicle(x.id)});
+  if(S.repriseRet&&S.repriseRet.sale===v.id)S.repriseRet=null;
+  // clear every sale / buyer field
+  ["dateVente","prixVente","acheteur","bdcNum","bdcDate","bdcPrix","bdcLivDate","bdcLivLieu","bdcSpec","bdcLieu","bdcDocs","clAdapt","payerAvant","garPro","factNum","factDate","clientNum","clientType","clientPrenom","clientNom","clientSociete","clientTva","clientCni","clientTel","clientEmail","clientAdresse"].forEach(k=>{delete v[k]});
+  v.reprise=null;
+  v.acomptes=(v.acomptes||[]).filter(a=>!a.bdc);
+  if(v.sigs){delete v.sigs.bdc;delete v.sigs.facture}
+  if(v.check)["bon","paiement","facture","docsVente","compta"].forEach(k=>{if(v.check[k])v.check[k]=0});
+}
 function applyStatut(v,nv,extra){v.statut=nv;if(extra)Object.assign(v,extra);
   if(nv==="vendu"&&!v.dateVente)v.dateVente=today();if(nv==="vendu"&&v.depot&&num(v.prixVente))v.prixAchat=Math.max(0,num(v.prixVente)-depComm(v,v.prixVente)-num(v.depot.frais));if(EN_STOCK.includes(nv)&&!v.dateAchat)v.dateAchat=today();if((nv==="en_vente"||nv==="depot")&&!v.dateEnVente)v.dateEnVente=today();
   v.journal=v.journal||[];v.journal.push({id:newId(),t:Date.now(),date:today(),type:"Statut",texte:"Passage en « "+stLabel(nv)+" »"+(nv==="vendu"&&v.prixVente?" · vendue "+eur(num(v.prixVente)):"")});
@@ -3617,7 +3636,11 @@ function applyStatut(v,nv,extra){v.statut=nv;if(extra)Object.assign(v,extra);
 function changerStatut(v,nv){
   if(nv===v.statut){render();return}
   if(nv==="depot"&&!v.depot&&!v.demo){depotModal(v,true);return}
-  if(nv!=="vendu"){applyStatut(v,nv);toast("Statut : "+stLabel(nv));const y0=window.scrollY;render();window.scrollTo(0,y0);return}
+  if(nv!=="vendu"){
+    const wasSold=v.statut==="vendu"&&!v.demo&&(v.bdcNum||v.factNum||(v.reprise&&v.reprise.on)||v.dateVente||clientNomV(v));
+    const doChange=()=>{applyStatut(v,nv);toast("Statut : "+stLabel(nv));const y0=window.scrollY;render();window.scrollTo(0,y0)};
+    if(wasSold){const hasRep=S.vehicles.some(x=>x.repriseFor===v.id);modal("Annuler la vente ?","La voiture repasse en « "+stLabel(nv)+" » et tous les documents de vente sont supprimés : bon de commande, facture"+(hasRep?", contrat et véhicule de reprise":"")+", acompte et infos de l'acheteur. Les données d'achat et les frais sont conservés. Action définitive.","Annuler la vente",()=>{resetVente(v);doChange()});return}
+    doChange();return}
   if(!v.demo){demanderBdc(v,true);return}
   const prop=num(v.prixVente)||num(v.prixAffiche)||(v.estim?num(v.estim.median):0)||"";
   const ov=$("#overlay");
