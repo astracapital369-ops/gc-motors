@@ -108,7 +108,24 @@ nav.side{background:var(--surface);border-right:1px solid var(--line);padding:20
 .ckline{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;padding-top:8px}
 .ckline input{width:18px!important;height:18px;padding:0!important;flex:none;accent-color:var(--accent)}
 .ckline{cursor:pointer;padding-top:0!important}
-.timeline{margin-top:14px;display:flex;flex-direction:column}
+.timeline{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.tlr{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface-2);border-radius:9px;font-size:13.5px;min-width:0}
+.tlr-date{color:var(--muted);white-space:nowrap;flex:none;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tlr-chip{flex:none;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;font-weight:600;font-size:12px;white-space:nowrap}
+.tlr-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.tlr-fac{flex:none;display:flex;gap:4px;align-items:center}
+.tlr-amt{flex:none;font-weight:700;white-space:nowrap;margin-left:2px}
+.tlr-x{flex:none;border:none;background:none;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0 2px}
+.tlr-x:hover{color:var(--bad)}
+.tlr.st{opacity:.72;background:none;padding:4px 12px}
+.tlr.st .tlr-tx{color:var(--muted);font-style:italic}
+.tlr.fut{opacity:.8}
+.tlr.done .tlr-chip{background:var(--good-soft);color:var(--good)}
+.tlr-fac .jf{margin:0}
+.tlr-fac .jfo{padding:2px 6px;gap:4px}
+.tlr-fac .jfo>span:last-child{display:none}
+.tlr-fac .jfo img,.tlr-fac .fico{width:20px;height:20px;min-width:20px}
+.tlr-fac .jfadd{font-size:11px;padding:3px 8px;white-space:nowrap}
 .tl{display:flex;gap:12px;position:relative;padding:0 0 12px}
 .tl:not(:last-child)::before{content:"";position:absolute;left:5px;top:22px;bottom:-14px;width:2px;background:var(--line)}
 .tldot{width:12px;height:12px;border-radius:50%;background:var(--accent);margin-top:14px;flex:none}.tl.st .tldot{margin-top:6px;background:var(--muted)}
@@ -786,7 +803,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="37.2";
+const APP_VERSION="37.3";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -856,11 +873,18 @@ function foldApply(){const f=foldGet();document.querySelectorAll("[data-fold]").
 function suiviList(v){const L=(v.journal||[]).filter(e=>e.type!=="Statut");
   if(v.dateAchat)L.push({id:"__achat",virtual:true,t:0,date:v.dateAchat,type:"Achat du véhicule",texte:[v.prixAchat?"Prix d'achat "+eur(num(v.prixAchat)):"",v.source?"via "+v.source:"",vendeurNomV(v)?"vendeur : "+vendeurNomV(v):""].filter(Boolean).join(" · ")});
   return L.sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.t||0)-(a.t||0))}
-function tlItem(e,v,edit){if(e.virtual)return'<div class="tl achat"><div class="tldot"></div><div class="tlbody"><div class="tlhd"><b>'+esc(e.type)+'</b></div><div class="tlmeta"><span class="tldate">'+fdate(e.date)+'</span></div>'+(e.texte?'<div class="tltxt">'+esc(e.texte)+'</div>':'')+'<div class="jfs" data-jf="__achat" data-edit="'+(v.demo?0:1)+'">'+jFacts(v,e,!v.demo)+'</div></div></div>';const fut=e.date&&e.date>=today()&&e.type!=="Statut"&&!e.fait;
-  return'<div class="tl'+(fut?" fut":"")+(e.fait?" done":"")+(e.type==="Statut"?" st":"")+'"><div class="tldot"></div><div class="tlbody">'+
-    '<div class="tlhd"><b>'+esc(e.type)+'</b>'+(e.montant?'<span class="tlamt num">'+eur(num(e.montant))+'</span>':'')+(edit?'<button class="x" data-act="jdel" data-id="'+e.id+'" aria-label="Supprimer cette entrée">×</button>':'')+'</div>'+
-    '<div class="tlmeta"><span class="tldate">'+fdate(e.date)+'</span></div>'+(()=>{const a=aVenir(e,v);return a?'<div class="tlbadges">'+a+'</div>':''})()+
-    (e.texte?'<div class="tltxt">'+esc(e.texte)+'</div>':'')+(e.type==="Statut"?'':'<div class="jfs" data-jf="'+e.id+'" data-edit="'+(v.demo?0:1)+'">'+jFacts(v,e,!v.demo)+'</div>')+'</div></div>'}
+function tlItem(e,v,edit){const d=fdate(e.date);
+  if(e.virtual)return'<div class="tlr achat"><span class="tlr-date">'+d+'</span><span class="tlr-chip">'+esc(e.type)+'</span><span class="tlr-tx">'+esc(e.texte||"")+'</span><span class="tlr-fac jfs" data-jf="__achat" data-edit="'+(v.demo?0:1)+'">'+jFacts(v,e,!v.demo)+'</span></div>';
+  if(e.type==="Statut")return'<div class="tlr st"><span class="tlr-date">'+d+'</span><span class="tlr-tx">'+esc(e.texte||e.type)+'</span></div>';
+  const fut=e.date&&e.date>=today()&&!e.fait;
+  return'<div class="tlr'+(fut?" fut":"")+(e.fait?" done":"")+'">'+
+    '<span class="tlr-date">'+d+'</span>'+
+    '<span class="tlr-chip">'+esc(e.type)+'</span>'+
+    '<span class="tlr-tx">'+esc(e.texte||"")+'</span>'+
+    '<span class="tlr-fac jfs" data-jf="'+e.id+'" data-edit="'+(v.demo?0:1)+'">'+jFacts(v,e,!v.demo)+'</span>'+
+    (e.montant?'<span class="tlr-amt num">'+eur(num(e.montant))+'</span>':'')+
+    (edit?'<button class="tlr-x" data-act="jdel" data-id="'+e.id+'" aria-label="Supprimer">×</button>':'')+
+    '</div>';}
 const vyear=v=>{if(v&&v.createdAt){const y=new Date(v.createdAt).getFullYear();if(y>2000)return y}const d=v&&(v.dateAchat||v.dateVente);if(d&&/^\d{4}/.test(String(d)))return +String(d).slice(0,4);return new Date().getFullYear()};
 const vnum=v=>v&&v.num?"RVL-"+vyear(v)+"-"+String(v.num).padStart(4,"0"):"";
 function numeroter(){const L=S.vehicles.filter(v=>!v.demo);let max=L.reduce((m,v)=>Math.max(m,num(v.num)),0);const sans=L.filter(v=>!num(v.num)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)||(a.dateAchat||"").localeCompare(b.dateAchat||""));sans.forEach(v=>{v.num=++max;persistVehicle(v,true)})}
