@@ -227,7 +227,8 @@ nav.side{background:var(--surface);border-right:1px solid var(--line);padding:20
 .tlhd .x{margin-left:4px;background:none;border:none;color:var(--muted);font-size:20px;line-height:1;padding:0 2px;cursor:pointer}.tlhd b+.x{margin-left:auto}
 .car{cursor:pointer}
 .stwrap{position:relative;display:inline-flex;align-items:center;height:30px;border-radius:999px;flex:none;cursor:pointer}
-.stwrap .stsel{appearance:none;-webkit-appearance:none;background:transparent;border:none;color:inherit;height:30px;line-height:30px;padding:0 30px 0 13px;font-size:13px!important;font-weight:600;cursor:pointer;text-align:center;text-align-last:center;margin:0}
+.stwrap .stsel{appearance:none;-webkit-appearance:none;background:transparent;border:none;color:var(--ink);height:30px;line-height:30px;padding:0 30px 0 14px;font-family:var(--display);font-size:15px!important;font-weight:600;letter-spacing:.04em;cursor:pointer;text-align:center;text-align-last:center;margin:0}
+.stwrap .stsel option{font-family:var(--display);color:#1a1d24;background:#fff;letter-spacing:normal}
 .stwrap .stico{position:absolute;right:10px;top:50%;width:12px;height:12px;transform:translateY(-50%);pointer-events:none}
 .stwrap.st-reperage{background:var(--surface-2);color:var(--muted)}
 .stwrap.st-achete{background:var(--accent-soft);color:var(--accent)}
@@ -571,7 +572,9 @@ button.avenir{border:none;cursor:pointer;font-family:inherit}.avenir.mk{color:va
 .tl-hero>*{position:relative;z-index:1}
 .tl-hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px}
 .tl-hero-tl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.tl-hero .stwrap{background:rgba(255,255,255,.14);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.25)}
+.tl-hero .stwrap{background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.3);color:#fff}
+.tl-hero .stwrap .stsel{color:#fff}
+.tl-hero .stwrap .stico{color:#fff}
 .tl-ref{font-size:12.5px;font-weight:600;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);padding:5px 10px;border-radius:999px;letter-spacing:.02em}
 .tl-edit{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;flex:0 0 auto}
 .tl-edit:hover{background:rgba(255,255,255,.24)}
@@ -782,7 +785,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="36.3";
+const APP_VERSION="36.4";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
