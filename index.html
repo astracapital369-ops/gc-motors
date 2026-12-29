@@ -565,6 +565,18 @@ button.avenir{border:none;cursor:pointer;font-family:inherit}.avenir.mk{color:va
 .dtop h1{font-family:var(--display);font-size:28px;font-weight:600;line-height:1.1}
 /* Encadré du haut : photos + caractéristiques */
 .fhcard{padding:0;overflow:hidden;margin-bottom:18px}
+.tlcard{padding:20px 24px;margin-bottom:18px;overflow-x:auto}
+.tline{display:flex;align-items:flex-start;min-width:660px}
+.tl-step{flex:1 1 0;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 4px}
+.tl-step::before{content:"";position:absolute;top:13px;left:calc(-50% + 14px);width:calc(100% - 28px);height:2px;background:var(--line)}
+.tl-step:first-child::before{display:none}
+.tl-step.done::before{background:var(--good)}
+.tl-node{width:28px;height:28px;border-radius:50%;background:var(--surface-2);border:2px solid var(--line);display:grid;place-items:center;color:#fff;position:relative;z-index:1;transition:background .2s,border-color .2s}
+.tl-step.done .tl-node{background:var(--good);border-color:var(--good)}
+.tl-step.cur .tl-node{border-color:var(--good);box-shadow:0 0 0 4px var(--good-soft,rgba(34,197,94,.18))}
+.tl-lab{font-size:12px;font-weight:600;margin-top:9px;line-height:1.25;color:var(--muted);max-width:110px}
+.tl-step.done .tl-lab,.tl-step.cur .tl-lab{color:var(--ink)}
+.tl-date{font-size:11px;color:var(--muted);margin-top:3px}
 .fhc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
 .fhc-head h2{margin:0;font-size:17px}
 .fh-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -595,7 +607,7 @@ button.avenir{border:none;cursor:pointer;font-family:inherit}.avenir.mk{color:va
 .ftabnav .fti{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;flex:none;color:var(--muted)}
 .ftabnav button.on .fti{color:var(--accent-ink)}
 .ftabnav .fti svg{width:19px;height:19px}
-.ftabmain{padding:18px 20px;min-width:0;min-height:calc(100vh - 32px)}
+.ftabmain{padding:18px 20px;min-width:0;min-height:300px}
 @media(max-width:860px){.ftabmain{min-height:0}}
 .ftabmain>.ftabpane>h2{margin:0 0 14px;font-size:18px}
 .ftabpane{display:none}
@@ -754,7 +766,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="34.4";
+const APP_VERSION="34.5";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -2664,6 +2676,27 @@ function vendeurBody(v){let h="";
   else h+=personCard(v,"vendeur","du vendeur",v.vendeur);
   h+='<h3 class="subh">Acquisition</h3><div class="calc">'+row(v.depot?"Prix pour le client":"Prix d'achat",v.prixAchat?eur(num(v.prixAchat)):(v.depot&&v.depot.prix?eur(num(v.depot.prix)):"—"))+row("Date",v.dateAchat?fdate(v.dateAchat):"—")+(v.source?row("Source",esc(v.source)):"")+row("Type",v.repriseFor?"Reprise sur une vente":v.depot?"Dépôt-vente":"Achat")+'</div>';
   return h;}
+function fTimeline(v){
+  const sold=v.statut==="vendu";
+  const listed=sold||v.statut==="en_vente"||v.statut==="depot"||!!v.prixAffiche||!!v.bdcNum;
+  const cDate=v.dateAchat||(v.createdAt?new Date(v.createdAt).toISOString().slice(0,10):"");
+  const steps=[
+    {l:"Création",d:cDate},
+    {l:"En préparation",d:""},
+    {l:"Mise en vente",d:""},
+    {l:"Véhicule vendu",d:v.dateVente||""},
+    {l:"Bon de commande",d:v.bdcDate||""},
+    {l:"Facturé",d:v.factDate||""}
+  ];
+  const cond=[true,true,listed,sold,!!v.bdcNum,!!v.factNum];
+  let maxR=0;cond.forEach((c,i)=>{if(c)maxR=i});
+  steps.forEach((s,i)=>{s.done=i<=maxR;s.cur=i===maxR+1});
+  return steps;
+}
+function timelineHtml(v){
+  const chk='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return '<div class="card tlcard"><div class="tline">'+fTimeline(v).map(s=>'<div class="tl-step'+(s.done?' done':'')+(s.cur?' cur':'')+'"><div class="tl-node">'+(s.done?chk:'')+'</div><div class="tl-lab">'+esc(s.l)+'</div>'+(s.d?'<div class="tl-date">'+fdNum(s.d)+'</div>':'')+'</div>').join('')+'</div></div>';
+}
 function vDetails(r){
   const v=curVeh(r.id);
   if(!v)return'<div class="card empty">Cette voiture n\'existe plus. <a href="#garage">Retour au garage</a></div>';
@@ -2672,6 +2705,7 @@ function vDetails(r){
   const etat=(ETATS.find(e=>e[0]===v.etat)||[])[1];
   const vendu=v.statut==="vendu",tab=ficheTab;
   let h='<div class="dtop"><a href="#garage" class="note">← Garage</a><h1>'+esc(v.marque||"Voiture")+' '+esc(v.modele||"")+'</h1></div>';
+  h+=timelineHtml(v);
   h+='<div class="card fhcard"><div class="fhc-head"><h2>Informations véhicule</h2><div class="fh-actions">'+(v.demo?'<span class="pill st-'+v.statut+'">'+stLabel(v.statut)+'</span><button class="btn primary" data-act="demoimport" data-id="'+v.id+'">Modifier</button>':stSelect(v)+'<a class="btn" href="#v-'+v.id+'">Modifier</a>')+'</div></div><div class="fhc-body"><div class="fhc-photos"><div class="fh-ref">Réf. véhicule : <b>'+(v.num?esc(vnum(v)):"—")+'</b></div><div class="dphotos" id="dphotos">'+detPhotos(v)+'</div></div><div class="fhc-info"><div class="kvs">'+kv("Référence",v.num?esc(vnum(v)):"")+kv("Statut",stLabel(v.statut))+kv("Marque",esc(v.marque))+kv("Modèle",esc(v.modele))+kv("Version",esc(v.moteur||""))+kv("Carburant",esc(v.carburant))+kv("Boîte",esc(v.boite))+kv("Année",esc(v.annee))+kv("1re immatriculation",v.premiereImmat?moisAn(v.premiereImmat):"")+kv("Kilométrage",v.km?kmFmt(v.km):"")+kv("Puissance",v.puissance?esc(v.puissance)+" kW ("+Math.round(num(v.puissance)*1.35962)+" ch)":"")+kv("Norme Euro",esc(v.euronorm||""))+kv("Couleur",esc(v.couleur||""))+kv("N° de châssis",esc(v.vin||""))+kv("Prix affiché",v.prixAffiche?eur(num(v.prixAffiche)):"")+kv("État",esc(etat||""))+'</div>'+((v.options||[]).length?'<details class="dd" style="margin-top:12px"><summary><span>'+v.options.length+' option'+(v.options.length>1?'s':'')+'</span></summary><div class="chips" style="padding:8px 2px">'+v.options.map(x=>'<span class="chip ro">'+esc(x)+'</span>').join("")+'</div></details>':'')+'</div></div></div>';
   const navs=[["client","Informations sur le client"],["fin","Informations financières"],["suivi","Suivi véhicule"],["vendeur","Informations sur le vendeur"],["fichiers","Fichiers"]];
   h+='<div class="card ftcard"><nav class="ftabnav">'+navs.map(function(x){return '<button type="button" data-ftab="'+x[0]+'"'+(x[0]===tab?' class="on"':'')+'><span class="fti">'+TAB_ICONS[x[0]]+'</span><span>'+x[1]+'</span></button>';}).join("")+'</nav><div class="ftabmain">';
