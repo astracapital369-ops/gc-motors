@@ -815,7 +815,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="37.8";
+const APP_VERSION="37.9";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -853,7 +853,7 @@ const HLOGO=()=>'<div class="hlogo">'+(entNomV()==="Revline Motor\'s"?'<img clas
 const NAV=[["tableau","Tableau de bord"],["garage","Garage"],["simulateur","Simulateur"],["agenda","Agenda"],["ventes","Ventes"],["clients","Clients"],["compta","Comptabilité"],["reglages","Réglages"]];
 
 /* ---------- état ---------- */
-const S={vehicles:[],settings:{...DEF_SETTINGS},mode:"loading",loaded:false,garageFilter:"tous",search:"",sim:null,simEst:null,simBusy:false,estBusy:false};
+const S={vehicles:[],settings:{...DEF_SETTINGS},mode:"loading",loaded:false,garageFilter:"en_vente",search:"",sim:null,simEst:null,simBusy:false,estBusy:false};
 let db=null,uid=null,vehCol=null,setRef=null,sample=null;
 const chains={},timers={},goers={};
 const isDb=()=>!!vehCol&&/^db/.test(S.mode||"");
@@ -2328,7 +2328,7 @@ function vGarage(){
   if(q)items=items.filter(v=>(v.marque+" "+v.modele+" "+(v.annee||"")+" "+vnum(v)+" "+(v.num||"")).toLowerCase().includes(q));
   const order={en_vente:0,preparation:1,reprise:2,depot:3,vendu:5};
   items.sort((a,b)=>((order[a.statut]??9)-(order[b.statut]??9))||((b.dateAchat||"").localeCompare(a.dateAchat||"")));
-  const chips=[["stock","Non vendus"]].concat(STATUTS.map(s=>[s.k,s.l])).concat([["tous","Tous"]]);
+  const chips=STATUTS.map(s=>[s.k,s.l]);
   let h='<div class="top gtop"><div><h1>Garage</h1><p>'+L.filter(v=>EN_STOCK.includes(v.statut)).length+' voiture(s) à ta disposition</p></div></div>';
   const cnt=k=>L.filter(v=>k==="tous"||(k==="stock"?EN_STOCK.includes(v.statut):v.statut===k)).length;
   h+='<div class="toolbar"><label class="f gfilter">Afficher<select data-gfilter aria-label="Filtrer les voitures">'+chips.map(([k,l])=>'<option value="'+k+'"'+(f===k?" selected":"")+'>'+l+' ('+cnt(k)+')</option>').join("")+'</select></label><input class="search" id="search" type="search" placeholder="Rechercher une marque, un modèle…" value="'+esc(S.search)+'"><button class="btn primary gadd" data-act="add">+ Ajouter une voiture</button></div>';
