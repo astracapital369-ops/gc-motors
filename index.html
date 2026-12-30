@@ -815,7 +815,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="39.0";
+const APP_VERSION="39.1";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -1510,32 +1510,50 @@ function annonceTxt(v,seed){
 function annonceClassee(v,seed){
   const st=S.settings,f=n=>new Intl.NumberFormat("fr-BE").format(n);
   const ch=num(v.puissance)?Math.round(num(v.puissance)*1.35962):0;
-  const nom=[v.marque,v.modele].filter(Boolean).join(" ").toUpperCase();
-  const prix=num(v.prixAffiche);
-  const r=(seed==null?0:seed),pick=(a,o)=>a[(r+(o||0))%a.length];
-  const L=["Disponible chez "+entNomV()+" — "+nom,""];
-  const specs=[];
-  if(v.premiereImmat)specs.push("1ère immat. "+moisAn(v.premiereImmat));else if(v.annee)specs.push(String(v.annee));
-  if(v.km)specs.push(f(num(v.km))+" km");
-  const cyl=num(v.cylindree),mot=[];if(cyl)mot.push((cyl/1000).toFixed(1));if(v.carburant)mot.push(v.carburant);if(ch)mot.push(ch+" CV");
-  if(mot.length)specs.push(mot.join(" "));
-  if(v.boite)specs.push("boîte "+v.boite.toLowerCase());
-  if(specs.length)L.push(specs.join(" · "));
-  L.push("");
-  const intros=["Véhicule en très bon état, entretenu et préparé par nos soins.","Belle occasion, contrôlée et préparée par nos soins.","Véhicule soigné, prêt à prendre la route."];
-  let et=pick(intros,1);if(v.check&&v.check.ct)et+=" Contrôle technique en ordre pour la vente.";
-  L.push(et);
+  const ent=entNomV(),nom=[v.marque,v.modele].filter(Boolean).join(" ").toUpperCase();
+  const prix=num(v.prixAffiche),g=num(st.dureeGarantie)||12;
+  const r=(seed==null?0:seed),pick=(a,o)=>a[(r+(o||0))%a.length],V=r%4;
+  const annee=v.premiereImmat?moisAn(v.premiereImmat):(v.annee?String(v.annee):"");
+  const kmTxt=v.km?f(num(v.km))+" km":"";
+  const cyl=num(v.cylindree),mot=[];if(cyl)mot.push((cyl/1000).toFixed(1)+"L");if(v.carburant)mot.push(String(v.carburant).toLowerCase());if(ch)mot.push(ch+" CV");
+  const motTxt=mot.join(" "),boite=v.boite?"boîte "+String(v.boite).toLowerCase():"";
+  const specBits=[annee&&("1ère immat. "+annee),kmTxt,motTxt,boite].filter(Boolean);
+  const heads=["Disponible chez "+ent+" — "+nom,nom+" — disponible chez "+ent,"À vendre chez "+ent+" : "+nom,nom+", à saisir chez "+ent,"Nouvelle arrivée chez "+ent+" : "+nom];
+  const states=["Véhicule en très bon état, entretenu et préparé par nos soins.","Belle occasion, contrôlée et préparée par nos soins.","Véhicule soigné, prêt à prendre la route.","Entretien à jour, véhicule préparé et prêt à rouler.","Occasion de qualité, vérifiée par notre atelier.","Véhicule propre et bien suivi, disponible immédiatement."];
+  const ctAdd=v.check&&v.check.ct?pick([" Contrôle technique en ordre pour la vente."," CT ok pour la vente."],2):"";
+  const optLead=["Équipements : ","Principaux équipements : ","Côté équipements : ","Options et équipements : "];
+  const garP=["Garanti "+g+" mois (pièces et main-d'œuvre).","Livré garanti "+g+" mois.","Garantie "+g+" mois incluse.","Vendu avec "+g+" mois de garantie."];
+  const prixP=prix?pick(["Prix : "+f(prix)+" € TTC.","Affiché à "+f(prix)+" € TTC.","Prix de vente : "+f(prix)+" € TTC.","Votre prix : "+f(prix)+" € TTC."],3):"";
+  const contact=[st.entTel,st.entEmail].filter(Boolean).join(" · ");
+  const contactP=contact?pick(["Infos & essai : "+contact,"Renseignements et essai : "+contact,"Essai possible sur rendez-vous — "+contact,"Contactez-nous pour toute info ou un essai : "+contact],4):"";
   const opts=(v.options||[]).filter(o=>!/^(ABS|Antidémarrage|Airbags frontaux|Kit anti-crevaison)$/.test(o));
-  if(opts.length){
-    const PRIO=[/cuir|sellerie/i,/toit (ouvrant|panoramique)|panoramique/i,/gps|navigation/i,/apple ?carplay|android ?auto/i,/cam[ée]ra/i,/radar|capteurs? de stationnement|aide au stationnement/i,/jantes? (alliage|alu)/i,/si[èe]ges? chauffants?/i,/clim/i,/r[ée]gulateur|adaptatif/i,/led|x[ée]non|matrix/i,/hayon [ée]lectrique|coffre [ée]lectrique/i,/attelage/i,/angles? morts?/i,/volant chauffant/i,/keyless|mains libres|sans cl[ée]/i];
-    const picked=[];PRIO.forEach(re=>{if(picked.length>=6)return;const m=opts.find(o=>re.test(o)&&!picked.includes(o));if(m)picked.push(m)});
-    const list=picked.length?picked:opts.slice(0,6);
-    L.push("");L.push("Équipements : "+list.join(", ")+".")}
-  L.push("");
-  L.push("Garanti "+(num(st.dureeGarantie)||12)+" mois (pièces et main-d'œuvre).");
-  if(prix)L.push("Prix : "+f(prix)+" € TTC.");
-  const contact=[];if(st.entTel)contact.push(st.entTel);if(st.entEmail)contact.push(st.entEmail);
-  if(contact.length){L.push("");L.push("Infos & essai : "+contact.join(" · "))}
+  const PRIO=[/cuir|sellerie/i,/toit (ouvrant|panoramique)|panoramique/i,/gps|navigation/i,/apple ?carplay|android ?auto/i,/cam[ée]ra/i,/radar|capteurs? de stationnement|aide au stationnement/i,/jantes? (alliage|alu)/i,/si[èe]ges? chauffants?/i,/clim/i,/r[ée]gulateur|adaptatif/i,/led|x[ée]non|matrix/i,/hayon [ée]lectrique|coffre [ée]lectrique/i,/attelage/i,/angles? morts?/i,/volant chauffant/i,/keyless|mains libres|sans cl[ée]/i];
+  const picked=[];PRIO.forEach(re=>{if(picked.length>=6)return;const m=opts.find(o=>re.test(o)&&!picked.includes(o));if(m)picked.push(m)});
+  opts.forEach(o=>{if(picked.length<6&&!picked.includes(o))picked.push(o)});
+  const optList=picked.slice(0,6);
+  const headline=pick(heads,1),state=pick(states,2)+ctAdd,gar=pick(garP,5),L=[];
+  if(V===0){
+    L.push(headline,"");if(specBits.length)L.push(specBits.join(" · "));
+    L.push("",state);
+    if(optList.length)L.push("",pick(optLead,6)+optList.join(", ")+".");
+    L.push("",gar);if(prixP)L.push(prixP);if(contactP)L.push("",contactP);
+  }else if(V===1){
+    L.push(headline,"");specBits.forEach(b=>L.push("• "+b));
+    L.push("",state);
+    if(optList.length){L.push("","Équipements :");optList.forEach(o=>L.push("• "+o))}
+    L.push("",gar+(prixP?" "+prixP:""));if(contactP)L.push("",contactP);
+  }else if(V===2){
+    const sent=nom+(annee?", "+annee:"")+(kmTxt?", "+kmTxt:"")+(motTxt?", "+motTxt:"")+(boite?", "+boite:"")+".";
+    L.push(headline,"",sent,"",state);
+    if(optList.length)L.push("",pick(optLead,6)+optList.join(", ")+".");
+    L.push("",gar+(prixP?" "+prixP:""));if(contactP)L.push("",contactP);
+  }else{
+    L.push(headline,"",state);
+    if(specBits.length)L.push("","En bref : "+specBits.join(" · ")+".");
+    if(optList.length)L.push("",pick(optLead,6)+optList.join(", ")+".");
+    const tail=[gar,prixP].filter(Boolean).join(" ");if(tail)L.push("",tail);
+    if(contactP)L.push("",contactP);
+  }
   return L.join("\n").replace(/\n{3,}/g,"\n\n").trim();
 }
 function _annModal(v,gen,title,note){const ov=$("#overlay");let seed=Math.floor(Math.random()*1e6);
