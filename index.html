@@ -815,7 +815,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="38.5";
+const APP_VERSION="38.6";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -1089,10 +1089,14 @@ function docsHtml(v){
   if(v.reprise&&v.reprise.on&&!v.demo)gVente.push(it("REP","Bon de reprise",esc(v.reprise.mod||"Véhicule repris")+" · "+eur(num(v.reprise.prix))+" déduit du prix",'data-act="pdfrep"',"ok","@reprise"));
   if(v.statut==="vendu"&&v.dateVente){const f=finGarantie(v),enc=f&&f>=today();gVente.push('<div class="doc ro info"><span class="dico">G</span><span class="dtx"><b>'+garLabel(v)+'</b><small>'+(f?(enc?"En cours jusqu'au ":"Terminée le ")+fdate(f):(v.clientType==="pro"?"Vente entre professionnels":""))+'</small></span></div>')}
   // MARKETING (générés à la demande)
-  gMarketing.push(it("AFF","Affiche vitrine (prix)","À poser dans le véhicule : prix, specs et points forts",'data-act="affiche"'));
-  gMarketing.push(it("PDF","Fiche détails du véhicule","Caractéristiques, options et photos",'data-act="pdf"'));
-  gMarketing.push(it("SOC","Publication réseaux sociaux","Style Facebook / Instagram, prêt à publier",'data-act="annonce"'));
-  gMarketing.push(it("TXT","Texte d'annonce","Description courte pour 2ememain ou AutoScout24",'data-act="annoncetxt"'));
+  const svgAff=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
+  const svgFiche=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>`;
+  const svgSoc=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>`;
+  const svgTxt=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h16M4 14h10M4 18h12"/></svg>`;
+  gMarketing.push(it(svgAff,"Affiche vitrine (prix)","À poser dans le véhicule : prix, specs et points forts",'data-act="affiche"'));
+  gMarketing.push(it(svgFiche,"Fiche détails du véhicule","Caractéristiques, options et photos",'data-act="pdf"'));
+  gMarketing.push(it(svgSoc,"Publication réseaux sociaux","Style Facebook / Instagram, prêt à publier",'data-act="annonce"'));
+  gMarketing.push(it(svgTxt,"Texte d'annonce","Description courte pour 2ememain ou AutoScout24",'data-act="annoncetxt"'));
   if(!L){const tabsL=[["achat",v.depot?"Dépôt-vente":"Achat"],["vente","Vente"],["garage","Frais / réparation"],["marketing","Marketing"],["autres","Documents"]];return '<div class="dsum">Chargement…</div><div class="doctabs">'+tabsL.map(g=>'<button type="button" data-doctab="'+g[0]+'"'+(g[0]===(docTab||"achat")?' class="on"':'')+'>'+g[1]+'</button>').join("")+'</div><p class="note" style="margin-top:12px">Chargement des documents…</p>'}
   const ach=L.filter(f=>!f.jId&&!f.garage&&(!f.cat||f.cat==="achat")&&!(f.cat==="achat"&&/^Contrat-achat-/.test(f.name||""))),gar=L.filter(f=>f.jId||f.garage),aut=L.filter(f=>f.cat==="autre"),sig=L.filter(f=>f.cat==="contrat"||(f.cat==="achat"&&/^Contrat-achat-/.test(f.name||""))).slice(0,1),sgC=(v.sigs||{}).contrat||{},sgOk=sgC.vendeur&&sgC.moi;
   // ACHAT / DÉPÔT
