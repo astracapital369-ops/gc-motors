@@ -815,7 +815,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="38.2";
+const APP_VERSION="38.3";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -1091,7 +1091,8 @@ function docsHtml(v){
   // MARKETING (générés à la demande)
   gMarketing.push(it("AFF","Affiche vitrine (prix)","À poser dans le véhicule : prix, specs et points forts",'data-act="affiche"'));
   gMarketing.push(it("PDF","Fiche détails du véhicule","Caractéristiques, options et photos",'data-act="pdf"'));
-  gMarketing.push(it("TXT","Texte d'annonce","Prêt à copier pour 2ememain ou AutoScout24",'data-act="annonce"'));
+  gMarketing.push(it("SOC","Publication réseaux sociaux","Style Facebook / Instagram, prêt à publier",'data-act="annonce"'));
+  gMarketing.push(it("TXT","Texte d'annonce","Description courte pour 2ememain ou AutoScout24",'data-act="annoncetxt"'));
   if(!L){const tabsL=[["achat",v.depot?"Dépôt-vente":"Achat"],["vente","Vente"],["garage","Frais / réparation"],["marketing","Marketing"],["autres","Documents"]];return '<div class="dsum">Chargement…</div><div class="doctabs">'+tabsL.map(g=>'<button type="button" data-doctab="'+g[0]+'"'+(g[0]===(docTab||"achat")?' class="on"':'')+'>'+g[1]+'</button>').join("")+'</div><p class="note" style="margin-top:12px">Chargement des documents…</p>'}
   const ach=L.filter(f=>!f.jId&&!f.garage&&(!f.cat||f.cat==="achat")&&!(f.cat==="achat"&&/^Contrat-achat-/.test(f.name||""))),gar=L.filter(f=>f.jId||f.garage),aut=L.filter(f=>f.cat==="autre"),sig=L.filter(f=>f.cat==="contrat"||(f.cat==="achat"&&/^Contrat-achat-/.test(f.name||""))).slice(0,1),sgC=(v.sigs||{}).contrat||{},sgOk=sgC.vendeur&&sgC.moi;
   // ACHAT / DÉPÔT
@@ -1501,12 +1502,46 @@ function annonceTxt(v,seed){
   L.push(pick(signoffs,3));
   return L.join("\n").replace(/\n{3,}/g,"\n\n").trim();
 }
-function annonceModal(v){const ov=$("#overlay");let seed=Math.floor(Math.random()*1e6);
-  const draw=()=>{const a=$("#antxt");if(a)a.value=annonceTxt(v,seed)};
-  ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="antit"><div class="card mcard"><button type="button" class="mclose" data-an="close" aria-label="Fermer">×</button><h2 id="antit">Texte d\'annonce</h2><p class="note">Généré automatiquement. Touche « Régénérer » pour une autre version, puis relis-le avant de le coller sur 2ememain ou AutoScout24.</p><textarea id="antxt" rows="16" style="width:100%;margin-top:10px;font-size:14px;line-height:1.4">'+esc(annonceTxt(v,seed))+'</textarea><div class="fmrow" style="margin-top:12px"><button class="btn" data-an="regen">↻ Régénérer</button><button class="btn primary" data-an="copy">Copier le texte</button></div></div></div>';
+/* 4b. Texte d'annonce sobre (classée : 2ememain / AutoScout24) */
+function annonceClassee(v,seed){
+  const st=S.settings,f=n=>new Intl.NumberFormat("fr-BE").format(n);
+  const ch=num(v.puissance)?Math.round(num(v.puissance)*1.35962):0;
+  const nom=[v.marque,v.modele].filter(Boolean).join(" ").toUpperCase();
+  const prix=num(v.prixAffiche);
+  const r=(seed==null?0:seed),pick=(a,o)=>a[(r+(o||0))%a.length];
+  const L=["Disponible chez "+entNomV()+" — "+nom,""];
+  const specs=[];
+  if(v.premiereImmat)specs.push("1ère immat. "+moisAn(v.premiereImmat));else if(v.annee)specs.push(String(v.annee));
+  if(v.km)specs.push(f(num(v.km))+" km");
+  const cyl=num(v.cylindree),mot=[];if(cyl)mot.push((cyl/1000).toFixed(1));if(v.carburant)mot.push(v.carburant);if(ch)mot.push(ch+" CV");
+  if(mot.length)specs.push(mot.join(" "));
+  if(v.boite)specs.push("boîte "+v.boite.toLowerCase());
+  if(specs.length)L.push(specs.join(" · "));
+  L.push("");
+  const intros=["Véhicule en très bon état, entretenu et préparé par nos soins.","Belle occasion, contrôlée et préparée par nos soins.","Véhicule soigné, prêt à prendre la route."];
+  let et=pick(intros,1);if(v.check&&v.check.ct)et+=" Contrôle technique en ordre pour la vente.";
+  L.push(et);
+  const opts=(v.options||[]).filter(o=>!/^(ABS|Antidémarrage|Airbags frontaux|Kit anti-crevaison)$/.test(o));
+  if(opts.length){
+    const PRIO=[/cuir|sellerie/i,/toit (ouvrant|panoramique)|panoramique/i,/gps|navigation/i,/apple ?carplay|android ?auto/i,/cam[ée]ra/i,/radar|capteurs? de stationnement|aide au stationnement/i,/jantes? (alliage|alu)/i,/si[èe]ges? chauffants?/i,/clim/i,/r[ée]gulateur|adaptatif/i,/led|x[ée]non|matrix/i,/hayon [ée]lectrique|coffre [ée]lectrique/i,/attelage/i,/angles? morts?/i,/volant chauffant/i,/keyless|mains libres|sans cl[ée]/i];
+    const picked=[];PRIO.forEach(re=>{if(picked.length>=6)return;const m=opts.find(o=>re.test(o)&&!picked.includes(o));if(m)picked.push(m)});
+    const list=picked.length?picked:opts.slice(0,6);
+    L.push("");L.push("Équipements : "+list.join(", ")+".")}
+  L.push("");
+  L.push("Garanti "+(num(st.dureeGarantie)||12)+" mois (pièces et main-d'œuvre).");
+  if(prix)L.push("Prix : "+f(prix)+" € TTC.");
+  const contact=[];if(st.entTel)contact.push(st.entTel);if(st.entEmail)contact.push(st.entEmail);
+  if(contact.length){L.push("");L.push("Infos & essai : "+contact.join(" · "))}
+  return L.join("\n").replace(/\n{3,}/g,"\n\n").trim();
+}
+function _annModal(v,gen,title,note){const ov=$("#overlay");let seed=Math.floor(Math.random()*1e6);
+  const draw=()=>{const a=$("#antxt");if(a)a.value=gen(v,seed)};
+  ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="antit"><div class="card mcard"><button type="button" class="mclose" data-an="close" aria-label="Fermer">×</button><h2 id="antit">'+esc(title)+'</h2><p class="note">'+esc(note)+'</p><textarea id="antxt" rows="16" style="width:100%;margin-top:10px;font-size:14px;line-height:1.4">'+esc(gen(v,seed))+'</textarea><div class="fmrow" style="margin-top:12px"><button class="btn" data-an="regen">↻ Régénérer</button><button class="btn primary" data-an="copy">Copier le texte</button></div></div></div>';
   ov.onclick=async e=>{const b=e.target.closest("[data-an]");if(!b){if(e.target.classList.contains("modal"))ov.innerHTML="";return}if(b.dataset.an==="close"){ov.innerHTML="";return}
     if(b.dataset.an==="regen"){seed=Math.floor(Math.random()*1e6);draw();return}
     const t=$("#antxt").value;try{await navigator.clipboard.writeText(t);toast("Texte copié : colle-le dans ton annonce.")}catch(err){const a=$("#antxt");a.focus();a.select();try{document.execCommand("copy");toast("Texte copié.")}catch(_){toast("Sélectionne le texte et copie-le.")}}}}
+function annonceModal(v){_annModal(v,annonceTxt,"Publication réseaux sociaux","Style Facebook / Instagram. Touche « Régénérer » pour une autre version, puis relis-la avant de la publier.")}
+function annonceClasseeModal(v){_annModal(v,annonceClassee,"Texte d'annonce","Description courte et sobre pour 2ememain ou AutoScout24. « Régénérer » pour varier, puis relis avant de coller.")}
 
 /* 3. Carnet plaque Z */
 function plOf(t){return (t.plaque||plList()[0]||"").trim().toUpperCase()||"Sans plaque"}
@@ -4371,6 +4406,7 @@ document.addEventListener("click",async e=>{
     const mk=async()=>{const r=await contratAchatPdf(v);if(r&&inAch){r.alsoSave=null;r.regen=async()=>{const r2=await mk();if(r2)savePdfDoc(v,r2,"achat");return r2}}return r};
     const r=await mk();if(r)apercuGen(r,"Contrat d'achat",v.repriseFor?()=>{location.hash="v-"+v.id}:()=>achatModal(v),inAch?{v,cat:"achat"}:null)}
   else if(act==="annonce"&&v){annonceModal(v)}
+  else if(act==="annoncetxt"&&v){annonceClasseeModal(v)}
   else if(act==="repret"&&S.repriseRet){const rr=S.repriseRet,sv=curVeh(rr.sale);S.repriseRet=null;if(!sv){render();return}location.hash="d-"+sv.id;setTimeout(()=>demanderBdc(sv,rr.vente&&sv.statut!=="vendu"),200)}
   else if(act==="regendocs"){if(b.disabled)return;b.disabled=true;const t0=b.textContent;try{await loadJsPdf();await regenDocs(b)}catch(e){toast("Mise à jour impossible : connexion nécessaire.")}b.disabled=false;b.textContent=t0}
   else if(act==="cgo"){S.cgo={to:b.dataset.to,m:b.dataset.m};location.hash=b.dataset.to}
