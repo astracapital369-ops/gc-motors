@@ -815,7 +815,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="38.8";
+const APP_VERSION="38.9";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -1093,6 +1093,8 @@ function docsHtml(v){
   const svgFiche=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>`;
   const svgSoc=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>`;
   const svgTxt=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h16M4 14h10M4 18h12"/></svg>`;
+  const svgPub=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l15-6v14l-15-6z"/><path d="M3 11v3a1 1 0 0 0 1 1h3l2 4"/></svg>`;
+  gMarketing.push(it(svgPub,"Visuel publicitaire Revline","Image de marque à poster (services, régénérable)",'data-act="pubimg"'));
   gMarketing.push(it(svgAff,"Affiche vitrine (prix)","À poser dans le véhicule : prix, specs et points forts",'data-act="affiche"'));
   gVente.push(it(svgFiche,"Fiche détails du véhicule","Caractéristiques, options et photos",'data-act="pdf"'));
   gMarketing.push(it(svgSoc,"Texte réseaux","Style Facebook / Instagram, prêt à publier",'data-act="annonce"'));
@@ -1546,6 +1548,34 @@ function _annModal(v,gen,title,note){const ov=$("#overlay");let seed=Math.floor(
     const t=$("#antxt").value;try{await navigator.clipboard.writeText(t);toast("Texte copié : colle-le dans ton annonce.")}catch(err){const a=$("#antxt");a.focus();a.select();try{document.execCommand("copy");toast("Texte copié.")}catch(_){toast("Sélectionne le texte et copie-le.")}}}}
 function annonceModal(v){_annModal(v,annonceTxt,"Texte réseaux","Style Facebook / Instagram. Touche « Régénérer » pour une autre version, puis relis-la avant de la publier.")}
 function annonceClasseeModal(v){_annModal(v,annonceClassee,"Texte d'annonce","Description courte et sobre pour 2ememain ou AutoScout24. « Régénérer » pour varier, puis relis avant de coller.")}
+/* 4c. Visuel publicitaire de marque (image régénérable) */
+const PUB_TAGLINES=["VOTRE SPÉCIALISTE AUTO","ACHAT · VENTE · RECHERCHE","L'AUTO QU'IL VOUS FAUT, AU BON PRIX","TROUVEZ VOTRE PROCHAIN VÉHICULE","LA VOITURE DE VOS RÊVES, SANS STRESS"];
+const PUB_SERVICES=["Achat & revente de véhicules d'occasion","Recherche de véhicule sur mesure","Reprise de votre ancien véhicule","Véhicules contrôlés & garantis","Financement sur demande","Accompagnement de A à Z"];
+function pubLoadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+async function pubImageData(seed){
+  try{await pdfCar()}catch(e){}
+  const W=1080,H=1080,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const r=seed||0,pick=(a,o)=>a[(r+(o||0))%a.length],variant=r%3;
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1a1c22");g.addColorStop(.5,"#0b0c10");g.addColorStop(1,"#15171c");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.globalCompositeOperation="screen";let s=x.createLinearGradient(0,0,W,H*.65);s.addColorStop(.4,"rgba(255,255,255,0)");s.addColorStop(.52,"rgba(220,225,232,.15)");s.addColorStop(.6,"rgba(255,255,255,0)");x.fillStyle=s;x.fillRect(0,0,W,H);x.restore();
+  x.save();x.translate(W/2,H/2);x.rotate((variant===1?1:-1)*0.32);let rg=x.createLinearGradient(-W,0,W,0);rg.addColorStop(0,"rgba(225,20,25,0)");rg.addColorStop(.5,"rgba(225,20,25,.85)");rg.addColorStop(1,"rgba(150,12,16,0)");x.fillStyle=rg;const by=variant===2?-250:250;x.fillRect(-W,by,W*2,16);x.restore();
+  try{const lg=await pubLoadImg(pdfCar.p||"logo-revline-full.png?v=1");const lw=740,lh=lw*lg.height/lg.width;x.drawImage(lg,(W-lw)/2,118,lw,lh)}catch(e){x.fillStyle="#fff";x.font="800 92px Arial";x.textAlign="center";x.fillText("REVLINE MOTOR'S",W/2,240)}
+  x.textAlign="center";x.fillStyle="#e1141a";x.font="800 42px Arial";x.fillText(pick(PUB_TAGLINES,1),W/2,452);
+  const start=r%PUB_SERVICES.length,list=[];for(let i=0;i<4;i++)list.push(PUB_SERVICES[(start+i)%PUB_SERVICES.length]);
+  x.textAlign="left";let yy=580;const lx=168;
+  list.forEach(sv=>{x.fillStyle="#e1141a";x.beginPath();x.arc(lx,yy-13,22,0,Math.PI*2);x.fill();x.strokeStyle="#fff";x.lineWidth=5;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(lx-10,yy-13);x.lineTo(lx-3,yy-5);x.lineTo(lx+11,yy-22);x.stroke();x.fillStyle="#eef0f3";x.font="600 37px Arial";x.fillText(sv,lx+46,yy);yy+=88});
+  const st=S.settings,ct=[st.entTel,st.entEmail].filter(Boolean).join("     ·     ");
+  x.fillStyle="#e1141a";x.fillRect(0,H-152,W,152);x.textAlign="center";x.fillStyle="#fff";x.font="800 44px Arial";x.fillText("CONTACTEZ-NOUS",W/2,H-86);x.font="600 34px Arial";x.fillText(ct||entNomV(),W/2,H-36);
+  return c.toDataURL("image/png");
+}
+function pubModal(){const ov=$("#overlay");let seed=Math.floor(Math.random()*1e6),cur="";
+  const draw=async()=>{const img=$("#pubimg");if(!img)return;img.style.opacity=".35";try{cur=await pubImageData(seed);img.src=cur}catch(e){toast("Impossible de générer le visuel.")}img.style.opacity="1"};
+  ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pubt"><div class="card mcard"><button type="button" class="mclose" data-pub="close" aria-label="Fermer">×</button><h2 id="pubt">Visuel publicitaire</h2><p class="note">Image prête à poster (1080×1080). « Régénérer » pour une autre version, puis télécharge-la ou partage-la.</p><div style="margin-top:10px;text-align:center"><img id="pubimg" alt="Visuel publicitaire Revline" style="width:100%;max-width:340px;aspect-ratio:1;border-radius:12px;background:#111;transition:opacity .15s"></div><div class="fmrow" style="margin-top:12px"><button class="btn" data-pub="regen">↻ Régénérer</button><button class="btn primary" data-pub="dl">Télécharger / Partager</button></div></div></div>';
+  draw();
+  ov.onclick=async e=>{const b=e.target.closest("[data-pub]");if(!b){if(e.target.classList.contains("modal"))ov.innerHTML="";return}
+    if(b.dataset.pub==="close"){ov.innerHTML="";return}
+    if(b.dataset.pub==="regen"){seed=Math.floor(Math.random()*1e6);draw();return}
+    if(b.dataset.pub==="dl"){if(!cur)return;try{const blob=await(await fetch(cur)).blob();const file=new File([blob],"revline-pub.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Revline Motor's"})}else{const a=document.createElement("a");a.href=cur;a.download="revline-pub.png";a.click();toast("Visuel téléchargé.")}}catch(err){const a=document.createElement("a");a.href=cur;a.download="revline-pub.png";a.click()}}}}
 
 /* 3. Carnet plaque Z */
 function plOf(t){return (t.plaque||plList()[0]||"").trim().toUpperCase()||"Sans plaque"}
@@ -4392,6 +4422,7 @@ document.addEventListener("click",async e=>{
     const inAch=!(factCache[v.id]||[]).some(f=>f.cat==="contrat");
     const mk=async()=>{const r=await contratAchatPdf(v);if(r&&inAch){r.alsoSave=null;r.regen=async()=>{const r2=await mk();if(r2)savePdfDoc(v,r2,"achat");return r2}}return r};
     const r=await mk();if(r)apercuGen(r,"Contrat d'achat",v.repriseFor?()=>{location.hash="v-"+v.id}:()=>achatModal(v),inAch?{v,cat:"achat"}:null)}
+  else if(act==="pubimg"){pubModal()}
   else if(act==="annonce"&&v){annonceModal(v)}
   else if(act==="annoncetxt"&&v){annonceClasseeModal(v)}
   else if(act==="repret"&&S.repriseRet){const rr=S.repriseRet,sv=curVeh(rr.sale);S.repriseRet=null;if(!sv){render();return}location.hash="d-"+sv.id;setTimeout(()=>demanderBdc(sv,rr.vente&&sv.statut!=="vendu"),200)}
