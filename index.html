@@ -815,7 +815,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="38.6";
+const APP_VERSION="38.7";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -1095,7 +1095,7 @@ function docsHtml(v){
   const svgTxt=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h16M4 14h10M4 18h12"/></svg>`;
   gMarketing.push(it(svgAff,"Affiche vitrine (prix)","À poser dans le véhicule : prix, specs et points forts",'data-act="affiche"'));
   gMarketing.push(it(svgFiche,"Fiche détails du véhicule","Caractéristiques, options et photos",'data-act="pdf"'));
-  gMarketing.push(it(svgSoc,"Publication réseaux sociaux","Style Facebook / Instagram, prêt à publier",'data-act="annonce"'));
+  gMarketing.push(it(svgSoc,"Texte réseaux","Style Facebook / Instagram, prêt à publier",'data-act="annonce"'));
   gMarketing.push(it(svgTxt,"Texte d'annonce","Description courte pour 2ememain ou AutoScout24",'data-act="annoncetxt"'));
   if(!L){const tabsL=[["achat",v.depot?"Dépôt-vente":"Achat"],["vente","Vente"],["garage","Frais / réparation"],["marketing","Marketing"],["autres","Documents"]];return '<div class="dsum">Chargement…</div><div class="doctabs">'+tabsL.map(g=>'<button type="button" data-doctab="'+g[0]+'"'+(g[0]===(docTab||"achat")?' class="on"':'')+'>'+g[1]+'</button>').join("")+'</div><p class="note" style="margin-top:12px">Chargement des documents…</p>'}
   const ach=L.filter(f=>!f.jId&&!f.garage&&(!f.cat||f.cat==="achat")&&!(f.cat==="achat"&&/^Contrat-achat-/.test(f.name||""))),gar=L.filter(f=>f.jId||f.garage),aut=L.filter(f=>f.cat==="autre"),sig=L.filter(f=>f.cat==="contrat"||(f.cat==="achat"&&/^Contrat-achat-/.test(f.name||""))).slice(0,1),sgC=(v.sigs||{}).contrat||{},sgOk=sgC.vendeur&&sgC.moi;
@@ -1544,7 +1544,7 @@ function _annModal(v,gen,title,note){const ov=$("#overlay");let seed=Math.floor(
   ov.onclick=async e=>{const b=e.target.closest("[data-an]");if(!b){if(e.target.classList.contains("modal"))ov.innerHTML="";return}if(b.dataset.an==="close"){ov.innerHTML="";return}
     if(b.dataset.an==="regen"){seed=Math.floor(Math.random()*1e6);draw();return}
     const t=$("#antxt").value;try{await navigator.clipboard.writeText(t);toast("Texte copié : colle-le dans ton annonce.")}catch(err){const a=$("#antxt");a.focus();a.select();try{document.execCommand("copy");toast("Texte copié.")}catch(_){toast("Sélectionne le texte et copie-le.")}}}}
-function annonceModal(v){_annModal(v,annonceTxt,"Publication réseaux sociaux","Style Facebook / Instagram. Touche « Régénérer » pour une autre version, puis relis-la avant de la publier.")}
+function annonceModal(v){_annModal(v,annonceTxt,"Texte réseaux","Style Facebook / Instagram. Touche « Régénérer » pour une autre version, puis relis-la avant de la publier.")}
 function annonceClasseeModal(v){_annModal(v,annonceClassee,"Texte d'annonce","Description courte et sobre pour 2ememain ou AutoScout24. « Régénérer » pour varier, puis relis avant de coller.")}
 
 /* 3. Carnet plaque Z */
