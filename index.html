@@ -816,7 +816,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="39.3";
+const APP_VERSION="39.4";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -1105,8 +1105,8 @@ function docsHtml(v){
   const pro=v.vendeurType==="pro",rp0=v.statut==="reperage",inp=k=>'<label class="dst todo addin">+ Ajouter<input type="file" class="vh" data-docin="'+k+'" data-v="'+v.id+'" accept="image/*,application/pdf" multiple></label>';
   if(v.depot){}else if(sig.length){const f=sig[0],ok=sgOk||f.cat==="contrat";if(!ok)nTodo++;gAchat.push(it("CA",ok?"Contrat d'achat signé":"Contrat d'achat",ok?fdC(f):fdC(f)+" · "+(sgC.vendeur||sgC.moi?"une signature manque":"à faire signer"),ok?'data-factopen="'+f.id+'"':'data-act="pdfachat"',ok?"ok":"todo"))}
   else if(!pro&&!ach.length){if(rp0)gAchat.push(it("CA","Contrat d'achat","À faire le jour de l'achat",'data-act="pdfachat"',""));else{nTodo++;gAchat.push('<div class="doc ro todo"><span class="dico">CA</span><span class="dtx" data-act="pdfachat" style="cursor:pointer"><b>Contrat d\'achat</b><small>Touche ici pour le créer et le faire signer</small></span>'+inp("contrat")+'</div>')}}
-  gAchat.push(ach.map(f=>it(f.mime==="application/pdf"?"PDF":"IMG",pro?"Facture du vendeur":"Facture d'achat",esc(f.name||"")+" · "+fdC(f),'data-factopen="'+f.id+'"',"ok")).join(""));
-  if(!v.depot&&pro&&!ach.length){if(rp0)gAchat.push(it("FA","Facture du vendeur","À demander au garage le jour de l'achat","",""));else{nTodo++;gAchat.push('<div class="doc ro todo"><span class="dico">FA</span><span class="dtx"><b>Facture du vendeur</b><small>Demande sa facture au garage et ajoute-la ici</small></span>'+inp("achat")+'</div>')}}
+  gAchat.push(ach.map(f=>it(f.mime==="application/pdf"?"PDF":"IMG","Facture d'achat",esc(f.name||"")+" · "+fdC(f),'data-factopen="'+f.id+'"',"ok")).join(""));
+  if(!v.depot&&pro&&!ach.length){if(rp0)gAchat.push(it("FA","Facture d'achat","À demander au garage le jour de l'achat","",""));else{nTodo++;gAchat.push('<div class="doc ro todo"><span class="dico">FA</span><span class="dtx"><b>Facture d\'achat</b><small>Ajoute ici la facture d\'achat fournie par le garage</small></span>'+inp("achat")+'</div>')}}
   // FRAIS / RÉPARATION
   const manq=(v.journal||[]).filter(e=>e.type!=="Statut"&&num(e.montant)&&(e.fait||(e.date&&e.date<today()))&&!L.some(f=>f.jId===e.id));
   if(!v.demo)gGarage.push('<p class="note">Les frais s\'ajoutent dans l\'onglet « Suivi véhicule ». Ici tu retrouves et complètes leurs factures.</p>');
@@ -2177,11 +2177,12 @@ async function dossierCompta(){
       else manques.push({type:"Facture de vente",veh,det:"pas encore créée"});
     }
     if(bought){
+      const proV=v.vendeurType==="pro";
       const ach=F.filter(x=>!x.jId&&!x.garage&&(!x.cat||x.cat==="achat")),ct=F.filter(x=>x.cat==="contrat");
       ach.forEach(f=>G.achat.push({type:"Facture d'achat",veh,det:f.name||"",f}));
       if(!ach.length)manques.push({type:"Facture d'achat",veh,det:"pas encore ajoutée"});
       ct.forEach(f=>G.achat.push({type:"Contrat d'achat signé",veh,det:vendeurNomV(v),f}));
-      if(!ct.length)manques.push({type:"Contrat d'achat signé",veh,det:"pas encore ajouté"});
+      if(!ct.length&&!proV)manques.push({type:"Contrat d'achat signé",veh,det:"pas encore ajouté"});
     }
     F.filter(x=>x.jId||x.garage).forEach(f=>{const e=(v.journal||[]).find(j=>j.id===f.jId);const dt=e?e.date:dOf(f);if(inQ(dt))G.garage.push({type:"Facture de garage",veh,det:(e?e.type+(e.texte?" - "+e.texte:"")+" · "+fdNum(e.date)+(num(e.montant)?" · "+fmtNum(num(e.montant))+" €":""):(f.name||"")),f})});
     fj.filter(e=>(e.fait||e.date<today())&&!F.some(f=>f.jId===e.id)).forEach(e=>manques.push({type:"Facture de garage",veh,det:e.type+(e.texte?" - "+e.texte:"")+" · "+fdNum(e.date)+" · "+fmtNum(num(e.montant))+" €"}));
