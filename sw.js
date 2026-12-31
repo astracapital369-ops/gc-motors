@@ -1,5 +1,5 @@
 // Revline Motor's : met l'app en cache pour l'ouvrir même sans réseau. Les données passent par Firebase.
-const CACHE = "gc-motors-v208";
+const CACHE = "gc-motors-v209";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "firebase-config.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logo-revline.png", "mark-revline.png", "affiche-template.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
