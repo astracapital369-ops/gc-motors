@@ -783,6 +783,11 @@ body{height:auto;min-height:100%}
 @media(max-width:980px){.aiin{bottom:calc(66px + env(safe-area-inset-bottom));box-shadow:0 0 0 10px var(--surface),0 4px 14px rgba(0,0,0,.08)}}
 @media(max-width:980px){body.kbd nav.tabs{display:none!important}body.kbd .aiin{bottom:calc(8px + env(safe-area-inset-bottom))}body.kbd .aiin textarea{max-height:110px}}
 .aiin.aifix{position:fixed;left:10px;right:10px;margin:0;z-index:50;box-shadow:0 0 0 10px var(--bg),0 4px 14px rgba(0,0,0,.12)}body.kbd .ailog{padding-bottom:20px}
+@media(min-width:981px){main:has(.conseil){height:100vh;overflow:hidden;padding-bottom:16px}
+main:has(.conseil) .conseil{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+main:has(.conseil) .aichat{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-bottom:0;overflow:hidden}
+main:has(.conseil) #ai-log{flex:1 1 auto;overflow-y:auto;min-height:0;padding-right:2px}
+main:has(.conseil) .aiin{position:static;bottom:auto;margin-top:10px;box-shadow:none}}
 .aiv{border-radius:12px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:3px;border-left:5px solid}.aiv b{font-size:16px}.aiv span{font-size:14px;opacity:.85}
 .aiv.g{background:rgba(22,163,74,.14);border-color:#16a34a}.aiv.y{background:rgba(202,138,4,.16);border-color:#ca8a04}.aiv.o{background:rgba(234,88,12,.15);border-color:#ea580c}.aiv.r{background:rgba(220,38,38,.15);border-color:#dc2626}.aiv b{color:var(--ink)}
 .aimsg.bot .aih{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px!important;padding-top:10px;border-top:1px solid var(--line)}
@@ -816,7 +821,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="39.5";
+const APP_VERSION="39.6";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -4243,7 +4248,8 @@ function aiRefresh(scroll){const a=aiState(),log=$("#ai-log");if(!log)return;
   const inp=$("#ai-in");if(inp&&inp.value!==a.draft)inp.value=a.draft;
   const b=$('[data-ai="send"]');if(b)b.disabled=a.busy;if(inp)aiGrow(inp);aiPasteBtn();
   const nw=$('[data-ai="new"]');if(nw)nw.style.display=a.msgs.length?"":"none";
-  if(scroll){const last=log.lastElementChild;if(last&&a.msgs.length){const top=last.getBoundingClientRect().top+scrollY-80;if(a.busy||last.classList.contains("me"))window.scrollTo({top:Math.max(0,log.getBoundingClientRect().bottom+scrollY-innerHeight+160),behavior:"smooth"});else window.scrollTo({top:Math.max(0,top),behavior:"smooth"})}}}
+  if(scroll){const oy=getComputedStyle(log).overflowY;if(oy==="auto"||oy==="scroll"){log.scrollTo({top:log.scrollHeight,behavior:"smooth"});return}
+    const last=log.lastElementChild;if(last&&a.msgs.length){const top=last.getBoundingClientRect().top+scrollY-80;if(a.busy||last.classList.contains("me"))window.scrollTo({top:Math.max(0,log.getBoundingClientRect().bottom+scrollY-innerHeight+160),behavior:"smooth"});else window.scrollTo({top:Math.max(0,top),behavior:"smooth"})}}}
 function simTop(){const t=S.simTab==="ia"?"ia":"calc";
   return'<div class="top"><h1>'+(t==="ia"?"Conseiller achat":"Simulation de prix de revente")+'</h1></div><div class="simtabs"><button type="button" class="'+(t==="calc"?"on":"")+'" data-simtab="calc">Simulateur</button><button type="button" class="'+(t==="ia"?"on":"")+'" data-simtab="ia">Conseiller IA</button></div>'}
 function aiKeyCard(open){const pv=aiProv(),k=aiKey(),g=pv==="gemini";
@@ -4256,7 +4262,7 @@ function aiKeyCard(open){const pv=aiProv(),k=aiKey(),g=pv==="gemini";
   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" data-ai="savekey">Enregistrer</button>'+(k?'<button class="btn small danger" data-ai="delkey">Supprimer la clé</button>':"")+'</div>'+
   '<p class="note" style="margin-top:8px">La clé reste uniquement sur cet appareil (elle n\'est ni synchronisée ni incluse dans tes sauvegardes) : colle-la aussi sur ton PC ou ton téléphone. Ne la partage avec personne.</p></details>'}
 function vConseil(){const a=aiState(),k=aiKey(),hasSim=!!(S.sim&&simReady(S.sim));
-  let h='<div class="stack">';
+  let h='<div class="stack'+(k?' conseil':'')+'">';
   if(!k)h+='<div class="card"><h2>Pose tes questions sur une voiture</h2><p class="note">Le conseiller estime les réparations, le prix de revente et ta marge, puis te dit si l\'achat est bon ou risqué. Pour l\'activer, crée une clé gratuite Google et colle-la juste en dessous (une seule fois par appareil).</p></div>';
   h+='<div class="card aichat"><div class="aihd"><h2>Conversation</h2></div><div id="ai-log" class="ailog">'+aiLogHtml()+'</div>'+
      '<p class="aierr" id="ai-err" style="'+(a.err?"":"display:none")+'">'+esc(a.err)+'</p>'+
