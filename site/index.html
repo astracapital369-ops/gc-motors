@@ -705,7 +705,7 @@ header.scrolled .hbar{height:58px}
   body .hero2 .hleft h1{text-align:left!important;margin-left:0!important;margin-right:0!important;width:auto!important;margin-bottom:12px!important}
   .hero2 .hleft p.lead{text-align:left!important;margin-left:0!important;margin-right:0!important}
   .hero2 .hacts.hrow{flex-direction:column;align-items:center;justify-content:flex-start!important;gap:10px;width:100%}
-  .hero2 .hacts.hrow .btn{width:auto;max-width:100%;flex:none;min-width:0;padding:14px 26px;font-size:14px;line-height:1;white-space:nowrap;justify-content:center;gap:8px}
+  .hero2 .hacts.hrow .btn{width:250px;max-width:100%;flex:none;min-width:0;padding:14px 20px;font-size:14px;line-height:1;white-space:nowrap;justify-content:center;gap:8px}
   .hero2 .hacts.hrow .btn svg{width:16px;height:16px;flex:none}
   .hero2 .hacts.hrow .btn .bci{width:18px;height:18px;flex:none}
   .hero2 .hsvc{display:grid;margin-top:26px;justify-content:start}
@@ -1065,12 +1065,17 @@ const IC={cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M15 8l2 2"/></svg>',
  swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>'};
 const ch=c=>c.puissance?Math.round(c.puissance*1.36):0;
-function autoDesc(c){const t=title(c),bits=[];
-  bits.push((c.annee?t+" de "+c.annee:t)+(c.moteur?", motorisation "+c.moteur:"")+(c.boite?" avec boîte "+c.boite.toLowerCase():"")+".");
-  if(c.km)bits.push("Il affiche "+fN.format(c.km)+" km"+(c.entretien?", avec un carnet d'entretien suivi":"")+".");
-  if(c.options&&c.options.length)bits.push("Bien équipé : "+c.options.slice(0,5).join(", ").toLowerCase()+(c.options.length>5?" et plus encore":"")+".");
-  bits.push("Vendu contrôlé, préparé, avec contrôle technique « vente », Car-Pass et garantie "+(c.garantie||INFO.garantie||12)+" mois. Reprise de votre véhicule possible.");
-  return bits.join(" ")}
+function autoDesc(c){const L=[];
+  if(c.premiereImmat)L.push("Première immatriculation : "+c.premiereImmat);else if(c.annee)L.push("Année : "+c.annee);
+  if(c.km)L.push("Kilométrage : "+fN.format(c.km)+" km");
+  const cyl=Number(c.cylindree)||0,motP=[];if(cyl)motP.push((cyl/1000).toFixed(1));if(c.carburant)motP.push(c.carburant);const cv=c.puissance?ch(c):0;const motStr=(motP.join(" ")+(cv?" – "+cv+" CV":"")).trim();if(motStr)L.push("Motorisation : "+motStr);
+  if(c.boite)L.push("Boîte "+c.boite.toLowerCase());
+  if(/4x4|intégrale|quattro|4motion|xdrive|awd|4matic/i.test([c.modele,c.moteur].concat(c.options||[]).join(" ")))L.push("Transmission intégrale 4x4");
+  L.push("");L.push("Véhicule soigné, fiable et bien équipé, préparé avec soin et prêt à prendre la route.");
+  const opts=(c.options||[]).filter(o=>!/^(ABS|Antidémarrage|Airbags frontaux|Kit anti-crevaison)$/i.test(o));
+  if(opts.length){L.push("");L.push("Équipements :");opts.slice(0,8).forEach(o=>L.push("• "+o));}
+  L.push("");L.push("Véhicule garanti "+(c.garantie||INFO.garantie||12)+" mois – pièces et main-d'œuvre, avec contrôle technique « vente » et Car-Pass."+(c.entretien?" Carnet d'entretien suivi.":""));
+  return L.join("\n").trim()}
 function annonceHtml(c){const P=c.photos||[],g=c.garantie||INFO.garantie||12;
   const facts=[[IC.cal,"Année",c.premiereImmat||c.annee],[IC.road,"Kilométrage",km(c.km)],[IC.fuel,"Carburant",c.carburant],[IC.gear,"Boîte",c.boite],[IC.bolt,"Puissance",c.puissance?ch(c)+" ch ("+c.puissance+" kW)":""],[IC.user,"Propriétaires",c.proprios?(c.proprios>=3?"3 et +":c.proprios):""]].filter(f=>f[2]);
   const tech=[["Marque",c.marque],["Modèle",c.modele],["Motorisation",c.moteur],["Année",c.annee],["1re immatriculation",c.premiereImmat],["Kilométrage",km(c.km)],["Carburant",c.carburant],["Boîte de vitesses",c.boite],["Puissance",c.puissance?c.puissance+" kW · "+ch(c)+" ch":""],["Cylindrée",c.cylindree?fN.format(c.cylindree)+" cm³":""],["Couleur",c.couleur],["Carnet d'entretien",c.entretien===true?"Oui":c.entretien===false?"Incomplet":""],["Garantie",g+" mois"]].filter(r=>r[1]);
