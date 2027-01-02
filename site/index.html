@@ -720,9 +720,13 @@ header.scrolled .hbar{height:58px}
 .anttl{min-width:0;flex:1 1 320px}
 .anttl h1{font-size:clamp(24px,3.2vw,34px);line-height:1.12;font-weight:800;letter-spacing:-.01em}
 .antact{display:flex;flex-direction:row;align-items:center;gap:16px;flex:0 0 auto}
-.antpw{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+.antpw{display:flex;flex-direction:column;align-items:flex-end;gap:0;position:relative}
 .antprice{font-size:clamp(23px,2.6vw,30px);font-weight:800;letter-spacing:-.01em;white-space:nowrap;line-height:1}
-.antvat{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;margin-top:1px}
+.antvat{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;position:absolute;top:100%;right:0;margin-top:2px}
+.antact{align-items:center}
+.an .crumb{display:none}
+.antop .badges{display:none}
+.pchip{display:none}
 .antbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .antbtns .btn{padding:11px 18px}
 .anacts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
@@ -750,7 +754,7 @@ header.scrolled .hbar{height:58px}
 .pbtva{font-size:12.5px;color:var(--muted);margin-top:-7px}
 @media(min-width:861px){
   .an{display:block}
-  .wrap.an{max-width:1800px;padding:0 30px}
+  .wrap.an{max-width:1760px;padding:0 48px}
   .an>.angrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:34px;align-items:start}
   .an .anmain{order:0;width:auto;max-width:none;margin:0}
   .anside{order:0;margin:0;width:auto;max-width:none;align-self:stretch}
