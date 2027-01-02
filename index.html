@@ -822,7 +822,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="40.1";
+const APP_VERSION="40.2";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -2552,27 +2552,29 @@ async function afficheVitrinePdf(v){
   if(!tpl){doc.setFillColor(20,22,27);doc.rect(0,0,PW,PH,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text("Modèle d'affiche indisponible (hors ligne).",PW/2,PH/2,{align:"center"})}
   // ---- Valeurs véhicule (7 pavés) ----
   const km=v.km?T(f(num(v.km)))+" km":"";
-  const chNum=num(v.puissance)?String(Math.round(num(v.puissance)*1.35962)):"";
+  const kw=num(v.puissance),chNum=kw?Math.round(kw*1.35962)+" ("+kw+" kW)":"";
   const mec=v.premiereImmat?moisAn(v.premiereImmat):(v.annee?String(v.annee):"");
-  const modele=[v.modele,v.moteur].filter(Boolean).join(" ");
+  const moteurClean=String(v.moteur||"").replace(/\b\d+\s*(cv|ch|kw)\b/gi,"").replace(/\s+/g," ").trim();
+  const modele=[v.modele,moteurClean].filter(Boolean).join(" ");
   // ---- Valeurs dans les cases de droite (labels déjà imprimés) ----
   const vL=mx(548),vR=mx(978);
   const rows=[[325,String(v.marque||"").toUpperCase()],[410,modele.toUpperCase()],[495,km],[588,mec],[765,v.carburant?String(v.carburant):""]];
   doc.setFont("helvetica","bold");doc.setTextColor(...ink);
   rows.forEach(([cy,txt])=>{if(!txt)return;let fs=19;doc.setFontSize(fs);while(doc.getTextWidth(T(txt))>vR-vL&&fs>9){fs-=0.5;doc.setFontSize(fs)}doc.text(T(txt),vL,my(cy)+off(fs)+1)});
-  // Puissance : nombre collé à gauche du « CV » imprimé
-  if(chNum){let fs=19;doc.setFontSize(fs);const pvR=mx(872);while(doc.getTextWidth(chNum)>pvR-vL&&fs>10){fs-=0.5;doc.setFontSize(fs)}doc.text(chNum,pvR,my(680)+off(fs)+1,{align:"right"})}
-  // ---- Prix : gras italique, collé à droite près du « € » ----
+  // Puissance : nombre aligné comme les autres cases (à gauche ; « CV » déjà imprimé à droite)
+  if(chNum){let fs=19;doc.setFontSize(fs);while(doc.getTextWidth(chNum)>mx(860)-vL&&fs>10){fs-=0.5;doc.setFontSize(fs)}doc.text(chNum,vL,my(680)+off(fs)+1)}
+  // ---- Prix : gras, collé à droite près du « € » ----
   const prix=num(v.prixAffiche);
-  if(prix){const pstr=T(f(prix));const aR=mx(795),aL=mx(365),aW=aR-aL;doc.setFont("helvetica","bolditalic");doc.setFontSize(40);let pfs=Math.min(46,Math.max(14,40*aW/doc.getTextWidth(pstr)));doc.setFontSize(pfs);doc.setTextColor(...ink);doc.text(pstr,aR,my(905)+off(pfs)+1,{align:"right"})}
+  if(prix){const pstr=T(f(prix));const aR=mx(795),aL=mx(365),aW=aR-aL;doc.setFont("helvetica","bold");doc.setFontSize(40);let pfs=Math.min(46,Math.max(14,40*aW/doc.getTextWidth(pstr)));doc.setFontSize(pfs);doc.setTextColor(...ink);doc.text(pstr,aR,my(905)+off(pfs)+1,{align:"right"})}
   // ---- Équipements : 4 à 5 principales ----
   const opts=(v.options||[]).filter(o=>!/^(ABS|Antidémarrage|Airbags frontaux|Kit anti-crevaison)$/.test(o));
   const PRIO=[/cuir|sellerie/i,/toit (ouvrant|panoramique)|panoramique/i,/gps|navigation/i,/apple ?carplay|android ?auto/i,/cam[ée]ra/i,/radar|capteurs? de stationnement|aide au stationnement/i,/jantes? (alliage|alu)/i,/si[èe]ges? chauffants?/i,/clim/i,/r[ée]gulateur|adaptatif/i,/led|x[ée]non|matrix/i,/hayon [ée]lectrique|coffre [ée]lectrique/i,/attelage/i,/angles? morts?/i,/keyless|mains libres|sans cl[ée]/i];
-  const picked=[];PRIO.forEach(re=>{if(picked.length>=5)return;const m=opts.find(o=>re.test(o)&&!picked.includes(o));if(m)picked.push(m)});
-  opts.forEach(o=>{if(picked.length<5&&!picked.includes(o))picked.push(o)});
-  const list=picked.slice(0,5);
-  doc.setFont("helvetica","bold");doc.setFontSize(14.5);
-  list.forEach((o,i)=>{const py=1128+i*38;doc.setFillColor(...red);doc.circle(mx(84),my(py)-1.5,1.4,"F");doc.setTextColor(...ink);doc.text(T(o).toUpperCase(),mx(106),my(py),{maxWidth:mx(1000)-mx(106)})});
+  const picked=[];PRIO.forEach(re=>{if(picked.length>=6)return;const m=opts.find(o=>re.test(o)&&!picked.includes(o));if(m)picked.push(m)});
+  opts.forEach(o=>{if(picked.length<6&&!picked.includes(o))picked.push(o)});
+  const list=picked.slice(0,6);
+  const drawOpt=(o,bx,tx,py,mw,fs)=>{doc.setFont("helvetica","bold");doc.setFontSize(fs);doc.setFillColor(...red);doc.circle(mx(bx),my(py)-1.5,1.4,"F");doc.setTextColor(...ink);doc.text(T(o).toUpperCase(),mx(tx),my(py),{maxWidth:mx(mw)-mx(tx)})};
+  if(list.length<=4){list.forEach((o,i)=>drawOpt(o,84,106,1130+i*40,1000,14.5))}
+  else{const col0=Math.ceil(list.length/2);list.forEach((o,i)=>{const c=i<col0?0:1,r=c?i-col0:i;drawOpt(o,c?560:84,c?584:106,1142+r*50,c?1010:545,13)})}
   const name=("Affiche "+(v.marque||"")+" "+(v.modele||"")).trim().replace(/[^\w\-. àâäéèêëîïôöùûüç]/gi,"").replace(/\s+/g,"-")+".pdf";
   return{blob:doc.output("blob"),name,titre:"Affiche vitrine",doc};
 }
