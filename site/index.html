@@ -742,6 +742,40 @@ body .hero .kick{font-size:10px;padding:5px 12px;letter-spacing:.14em;color:rgba
 .faqi[open] summary:after{transform:rotate(-135deg);margin-top:3px}
 .faqa{padding:0 24px 22px;color:#6a6a72;font-size:14.5px;line-height:1.6}
 @media(max-width:760px){.faqi summary{padding:16px 18px;font-size:14.5px}.faqa{padding:0 18px 18px}}
+/* Animations supplementaires */
+@keyframes riseIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes faqans{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+body.page-est .rpa.rpest .rpi,body.page-est .faqi{animation:riseIn .6s cubic-bezier(.22,.61,.36,1) both}
+body.page-est .rpa.rpest .rpi:nth-child(2){animation-delay:.12s}
+body.page-est .rpa.rpest .rpi:nth-child(3){animation-delay:.24s}
+body.page-est .faq .faqi:nth-of-type(2){animation-delay:.05s}
+body.page-est .faq .faqi:nth-of-type(3){animation-delay:.1s}
+body.page-est .faq .faqi:nth-of-type(4){animation-delay:.15s}
+body.page-est .faq .faqi:nth-of-type(5){animation-delay:.2s}
+body.page-est .faq .faqi:nth-of-type(6){animation-delay:.25s}
+body.page-est .faq .faqi:nth-of-type(7){animation-delay:.3s}
+.faqi[open] .faqa{animation:faqans .32s ease}
+@media(hover:hover){
+  .faqi{transition:box-shadow .2s,transform .2s,border-color .2s}
+  .faqi:hover{transform:translateY(-2px);border-color:#d9d9e0;box-shadow:0 10px 26px rgba(18,19,26,.06)}
+  .fact{transition:transform .2s,border-color .2s,box-shadow .2s}
+  .fact:hover{transform:translateY(-3px);border-color:#d7d7de;box-shadow:0 10px 24px rgba(18,19,26,.06)}
+  .rpa.rpest .rpi{transition:transform .25s}
+  .rpa.rpest .rpi:hover{transform:translateY(-4px)}
+  .rpa.rpest .rpi .rpn{transition:transform .25s}
+  .rpa.rpest .rpi:hover .rpn{transform:scale(1.1)}
+  .anact{transition:transform .15s,background .15s,border-color .15s,color .15s}
+  .anact:hover{transform:translateY(-2px)}
+  .pbmain{transition:transform .18s,background .15s}
+  .pbmain:hover{transform:translateY(-2px)}
+  .pbrow .btn,.antbtns .btn{transition:transform .18s,background .15s,border-color .15s,color .15s}
+  .pbrow .btn:hover,.antbtns .btn:hover{transform:translateY(-2px)}
+  .hbox{transition:transform .25s,box-shadow .25s}
+  .hbox:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(0,0,0,.25)}
+  .estpills span{transition:transform .2s}
+  .estpills span:hover{transform:translateY(-3px)}
+}
+@media(prefers-reduced-motion:reduce){body.page-est .rpa.rpest .rpi,body.page-est .faqi,.faqi[open] .faqa{animation:none}}
 @media(max-width:860px){
   body .hero2 .hsvc{display:flex;flex-wrap:nowrap;justify-content:safe center;align-items:flex-start;gap:14px;width:100%;max-width:calc(100vw - 40px);min-width:0;margin:26px auto 0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;padding:8px 6px 6px}
   .hero2 .hsvc::-webkit-scrollbar{display:none}
@@ -887,7 +921,7 @@ h1,h2,h3{font-weight:800}
   </div></div>
   <div class="wrap"><div class="estcard" id="rpformE"></div>
     <p class="estdv">Prix trop bas à votre goût ? Optez pour le <a href="#pourquoi" data-nav="services">dépôt-vente</a> et vendez votre véhicule au prix professionnel.</p></div>
-    <div class="rpa rv rpest"><div class="wrap">
+    <div class="rpa rpest"><div class="wrap">
     <h2 class="rpt">Comment fonctionne la reprise&nbsp;?</h2>
     <div class="rpgrid" style="margin-top:34px">
       <div class="rpi"><span class="rpn">1</span><h3>Estimez votre voiture</h3><p>Renseignez la marque et le modèle de votre véhicule et répondez à quelques questions simples en moins de 2 minutes.</p></div>
