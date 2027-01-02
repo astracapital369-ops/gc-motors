@@ -822,7 +822,7 @@ const CHECK=[
   {g:"Achat",items:[["carpassAchat","Car-Pass vérifié"],["obd","Diagnostic OBD fait"],["essai","Essai routier fait"],["bordereau","Bordereau d'achat signé"],["docsAchat","Certificats + clés récupérés"],["registre","Inscrit au registre des achats"]]},
   {g:"Préparation",items:[["repar","Réparations faites"],["nettoyage","Nettoyage / detailing"],["ct","CT vente OK"],["carpassVente","Car-Pass de vente"],["garantie","Garantie externe souscrite"],["photos","Photos faites"],["annonce","Annonce publiée"]]},
   {g:"Vente",items:[["bon","Bon de commande / PV signé"],["paiement","Paiement reçu sur le compte"],["facture","Facture régime de la marge"],["docsVente","Documents remis à l'acheteur"],["compta","Facture transmise au comptable"]]}];
-const APP_VERSION="40.2";
+const APP_VERSION="40.3";
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const JTYPES=["Réparation","Entretien","Passage au garage","Contrôle technique","Pneus","Car-Pass","Transport / plateau","Garantie externe","Nettoyage / préparation","Pièces commandées","Photos","Annonce publiée","Baisse de prix","Visite / essai client","Offre reçue","Rendez-vous","Document reçu","Problème constaté","Autre"];
 const CHECKLIST=[["A. Données d'identification",["Plaquette du constructeur","Frappe à froid sur le châssis","Compteur kilométrique","Certificat d'immatriculation","C.O.C. ou certificat de conformité","Certificat de contrôle technique","Carnet d'entretien"]],
@@ -2538,44 +2538,59 @@ let jsPdfP=null;
 function loadJsPdf(){if(window.jspdf)return Promise.resolve();if(jsPdfP)return jsPdfP;jsPdfP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";sc.onload=()=>res();sc.onerror=()=>{jsPdfP=null;rej(new Error("jspdf"))};document.head.appendChild(sc)});return jsPdfP}
 function imgDims(src){return new Promise(res=>{const i=new Image();i.onload=()=>res({w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>res(null);i.src=src})}
 function urlToData(u){return fetch(u).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})).catch(()=>null)}
-async function afficheVitrinePdf(v){
-  toast("Création de l'affiche…");
-  try{await loadJsPdf()}catch(e){toast("Connexion nécessaire pour créer le PDF.");return null}
-  const T=x=>String(x??"").replace(/[\u00a0\u202f\u2009]/g," ").replace(/[’]/g,"'").replace(/[«»]/g,'"');
-  const st=S.settings,f=n=>new Intl.NumberFormat("fr-BE").format(n);
-  const IW=1054,IH=1492,PW=210,PH=297,red=[225,20,25],ink=[18,19,24];
-  const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
-  const mx=px=>px*PW/IW,my=py=>py*PH/IH,off=fs=>fs*0.1234;
-  // ---- Gabarit fixe (feuille vierge) ----
-  let tpl=null;try{tpl=await urlToData((location.pathname.replace(/[^/]*$/,""))+"affiche-template.png")}catch(e){}
-  if(tpl){try{doc.addImage(tpl,"PNG",0,0,PW,PH,"afftpl","FAST")}catch(e){tpl=null}}
-  if(!tpl){doc.setFillColor(20,22,27);doc.rect(0,0,PW,PH,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text("Modèle d'affiche indisponible (hors ligne).",PW/2,PH/2,{align:"center"})}
-  // ---- Valeurs véhicule (7 pavés) ----
-  const km=v.km?T(f(num(v.km)))+" km":"";
-  const kw=num(v.puissance),chNum=kw?Math.round(kw*1.35962)+" ("+kw+" kW)":"";
-  const mec=v.premiereImmat?moisAn(v.premiereImmat):(v.annee?String(v.annee):"");
+function afficheDefaults(v){
+  const f=n=>new Intl.NumberFormat("fr-BE").format(n),kw=num(v.puissance);
   const moteurClean=String(v.moteur||"").replace(/\b\d+\s*(cv|ch|kw)\b/gi,"").replace(/\s+/g," ").trim();
-  const modele=[v.modele,moteurClean].filter(Boolean).join(" ");
-  // ---- Valeurs dans les cases de droite (labels déjà imprimés) ----
-  const vL=mx(548),vR=mx(978);
-  const rows=[[325,String(v.marque||"").toUpperCase()],[410,modele.toUpperCase()],[495,km],[588,mec],[765,v.carburant?String(v.carburant):""]];
-  doc.setFont("helvetica","bold");doc.setTextColor(...ink);
-  rows.forEach(([cy,txt])=>{if(!txt)return;let fs=19;doc.setFontSize(fs);while(doc.getTextWidth(T(txt))>vR-vL&&fs>9){fs-=0.5;doc.setFontSize(fs)}doc.text(T(txt),vL,my(cy)+off(fs)+1)});
-  // Puissance : nombre aligné comme les autres cases (à gauche ; « CV » déjà imprimé à droite)
-  if(chNum){let fs=19;doc.setFontSize(fs);while(doc.getTextWidth(chNum)>mx(860)-vL&&fs>10){fs-=0.5;doc.setFontSize(fs)}doc.text(chNum,vL,my(680)+off(fs)+1)}
-  // ---- Prix : gras, collé à droite près du « € » ----
-  const prix=num(v.prixAffiche);
-  if(prix){const pstr=T(f(prix));const aR=mx(795),aL=mx(365),aW=aR-aL;doc.setFont("helvetica","bold");doc.setFontSize(40);let pfs=Math.min(46,Math.max(14,40*aW/doc.getTextWidth(pstr)));doc.setFontSize(pfs);doc.setTextColor(...ink);doc.text(pstr,aR,my(905)+off(pfs)+1,{align:"right"})}
-  // ---- Équipements : 4 à 5 principales ----
   const opts=(v.options||[]).filter(o=>!/^(ABS|Antidémarrage|Airbags frontaux|Kit anti-crevaison)$/.test(o));
   const PRIO=[/cuir|sellerie/i,/toit (ouvrant|panoramique)|panoramique/i,/gps|navigation/i,/apple ?carplay|android ?auto/i,/cam[ée]ra/i,/radar|capteurs? de stationnement|aide au stationnement/i,/jantes? (alliage|alu)/i,/si[èe]ges? chauffants?/i,/clim/i,/r[ée]gulateur|adaptatif/i,/led|x[ée]non|matrix/i,/hayon [ée]lectrique|coffre [ée]lectrique/i,/attelage/i,/angles? morts?/i,/keyless|mains libres|sans cl[ée]/i];
   const picked=[];PRIO.forEach(re=>{if(picked.length>=6)return;const m=opts.find(o=>re.test(o)&&!picked.includes(o));if(m)picked.push(m)});
   opts.forEach(o=>{if(picked.length<6&&!picked.includes(o))picked.push(o)});
-  const list=picked.slice(0,6);
+  return{marque:String(v.marque||""),modele:[v.modele,moteurClean].filter(Boolean).join(" "),km:v.km?f(num(v.km))+" km":"",mec:v.premiereImmat?moisAn(v.premiereImmat):(v.annee?String(v.annee):""),puiss:kw?Math.round(kw*1.35962)+" ("+kw+" kW)":"",carburant:v.carburant?String(v.carburant):"",prix:num(v.prixAffiche)||"",options:picked.slice(0,6)};
+}
+function afficheModal(v){
+  const d=afficheDefaults(v),ov=$("#overlay");
+  const fld=(id,lbl,val,ph)=>'<label class="f"><span>'+lbl+'</span><input id="'+id+'" type="text" value="'+esc(val==null?"":String(val))+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'></label>';
+  ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="afftit"><div class="card mcard rdvmod"><button type="button" class="mclose" data-aff="no" aria-label="Fermer">×</button><h2 id="afftit">Affiche vitrine (prix)</h2><p class="note">Vérifie ou modifie ce que tu veux afficher, puis génère l\'affiche.</p><div class="form">'
+    +fld("aff-marque","Marque",d.marque)
+    +fld("aff-modele","Modèle",d.modele)
+    +fld("aff-km","Km compteur",d.km)
+    +fld("aff-mec","1ère mise en circulation",d.mec)
+    +fld("aff-puiss","Puissance",d.puiss,"ex. 450 (331 kW)")
+    +fld("aff-carb","Carburant",d.carburant)
+    +fld("aff-prix","Prix (€)",d.prix,"ex. 62900")
+    +'<label class="f full"><span>Équipements (un par ligne — 6 max)</span><textarea id="aff-opts" rows="6">'+esc((d.options||[]).join("\n"))+'</textarea></label>'
+    +'</div><div class="acts"><button class="btn primary" data-aff="gen" style="flex:1;justify-content:center">Générer l\'affiche</button></div></div></div>';
+  ov.onclick=async e=>{const b=e.target.closest("[data-aff]");if(!b){if(e.target.classList.contains("modal"))ov.innerHTML="";return}
+    if(b.dataset.aff==="no"){ov.innerHTML="";return}
+    if(b.dataset.aff==="gen"){const g=id=>((document.getElementById(id)||{}).value||"").trim();
+      const data={marque:g("aff-marque"),modele:g("aff-modele"),km:g("aff-km"),mec:g("aff-mec"),puiss:g("aff-puiss"),carburant:g("aff-carb"),prix:g("aff-prix"),options:g("aff-opts").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,6)};
+      ov.innerHTML="";const r=await afficheVitrinePdf(v,data);if(r)apercuGen(r,r.titre)}}
+}
+async function afficheVitrinePdf(v,d){
+  toast("Création de l'affiche…");
+  try{await loadJsPdf()}catch(e){toast("Connexion nécessaire pour créer le PDF.");return null}
+  const T=x=>String(x??"").replace(/[\u00a0\u202f\u2009]/g," ").replace(/[’]/g,"'").replace(/[«»]/g,'"');
+  const f=n=>new Intl.NumberFormat("fr-BE").format(n);
+  d=d||afficheDefaults(v);
+  const IW=1054,IH=1492,PW=210,PH=297,red=[225,20,25],ink=[18,19,24];
+  const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  const mx=px=>px*PW/IW,my=py=>py*PH/IH,off=fs=>fs*0.1234;
+  let tpl=null;try{tpl=await urlToData((location.pathname.replace(/[^/]*$/,""))+"affiche-template.png")}catch(e){}
+  if(tpl){try{doc.addImage(tpl,"PNG",0,0,PW,PH,"afftpl","FAST")}catch(e){tpl=null}}
+  if(!tpl){doc.setFillColor(20,22,27);doc.rect(0,0,PW,PH,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text("Modèle d'affiche indisponible (hors ligne).",PW/2,PH/2,{align:"center"})}
+  const vL=mx(548),vR=mx(978);
+  const rows=[[325,String(d.marque||"").toUpperCase()],[410,String(d.modele||"").toUpperCase()],[495,d.km||""],[588,d.mec||""],[765,d.carburant||""]];
+  doc.setFont("helvetica","bold");doc.setTextColor(...ink);
+  rows.forEach(([cy,txt])=>{if(!txt)return;let fs=19;doc.setFontSize(fs);while(doc.getTextWidth(T(txt))>vR-vL&&fs>9){fs-=0.5;doc.setFontSize(fs)}doc.text(T(txt),vL,my(cy)+off(fs)+1)});
+  const chNum=d.puiss?String(d.puiss):"";
+  if(chNum){let fs=19;doc.setFontSize(fs);while(doc.getTextWidth(T(chNum))>mx(860)-vL&&fs>10){fs-=0.5;doc.setFontSize(fs)}doc.text(T(chNum),vL,my(680)+off(fs)+1)}
+  const prix=num(d.prix);
+  if(prix){const pstr=T(f(prix));const aR=mx(795),aL=mx(365),aW=aR-aL;doc.setFont("helvetica","bold");doc.setFontSize(40);let pfs=Math.min(46,Math.max(14,40*aW/doc.getTextWidth(pstr)));doc.setFontSize(pfs);doc.setTextColor(...ink);doc.text(pstr,aR,my(905)+off(pfs)+1,{align:"right"})}
+  const list=(d.options||[]).filter(Boolean).slice(0,6);
   const drawOpt=(o,bx,tx,py,mw,fs)=>{doc.setFont("helvetica","bold");doc.setFontSize(fs);doc.setFillColor(...red);doc.circle(mx(bx),my(py)-1.5,1.4,"F");doc.setTextColor(...ink);doc.text(T(o).toUpperCase(),mx(tx),my(py),{maxWidth:mx(mw)-mx(tx)})};
   if(list.length<=4){list.forEach((o,i)=>drawOpt(o,84,106,1130+i*40,1000,14.5))}
   else{const col0=Math.ceil(list.length/2);list.forEach((o,i)=>{const c=i<col0?0:1,r=c?i-col0:i;drawOpt(o,c?560:84,c?584:106,1142+r*50,c?1010:545,13)})}
-  const name=("Affiche "+(v.marque||"")+" "+(v.modele||"")).trim().replace(/[^\w\-. àâäéèêëîïôöùûüç]/gi,"").replace(/\s+/g,"-")+".pdf";
+  const name=("Affiche "+(d.marque||v.marque||"")+" "+(v.modele||"")).trim().replace(/[^\w\-. àâäéèêëîïôöùûüç]/gi,"").replace(/\s+/g,"-")+".pdf";
   return{blob:doc.output("blob"),name,titre:"Affiche vitrine",doc};
 }
 
@@ -4405,7 +4420,7 @@ document.addEventListener("click",async e=>{
   else if(act==="addfrais"&&v&&!v.demo){v.frais.push({id:newId(),cat:"Réparation",libelle:"",montant:""});persistVehicle(v,true);render();const ins=document.querySelectorAll('[data-k="montant"]');ins.length&&ins[ins.length-1].focus()}
   else if(act==="viewph"&&v){openLb(v,+b.dataset.i)}
   else if(act==="pdf"&&v){apercuPdf(v)}
-  else if(act==="affiche"&&v){const r=await afficheVitrinePdf(v);if(r)apercuGen(r,r.titre)}
+  else if(act==="affiche"&&v){afficheModal(v)}
   else if(act==="pdfbdc"&&v){apercuPdf(v,"bdc")}
   else if(act==="pdffact"&&v){if(v.demo){toast("Ajoute d'abord la voiture à ton garage.");return}if(v.statut!=="vendu"&&!v.factNum){toast("La facture se crée une fois la voiture passée en « Vendu », à la livraison.");return}if(!num(v.prixVente)&&!num(v.prixAffiche)){toast("Indique d'abord le prix de vente final.");return}factureModal(v)}
   else if(act==="pdfachat"&&v){if(v.demo){toast("Ajoute d'abord la voiture à ton garage.");return}
