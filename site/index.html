@@ -714,6 +714,52 @@ header.scrolled .hbar{height:58px}
 /* Carrousel accueil = PC uniquement : masque la liste des occasions sous le hero sur grand ecran */
 @media(min-width:861px){#apercu{display:none}}
 </style>
+<style>
+/* Fiche vehicule : disposition PC (galerie + 2 colonnes) + actions like/imprimer/partager */
+.antop{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:8px 0 18px;flex-wrap:wrap}
+.anttl{min-width:0;flex:1 1 320px}
+.anttl h1{font-size:clamp(24px,3.2vw,34px);line-height:1.12;font-weight:800;letter-spacing:-.01em}
+.antact{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:0 0 auto}
+.antprice{font-size:clamp(23px,2.6vw,30px);font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.antbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.antbtns .btn{padding:11px 18px}
+.anacts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.anact{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 16px;font:600 14px Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.anact svg{width:18px;height:18px}
+.anact:hover{background:var(--soft)}
+.anact.on{color:#e11419;border-color:#e11419}
+.anact.on svg{fill:#e11419}
+@media(min-width:861px){
+  .an{display:block}
+  .an>.angrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:30px;align-items:start}
+  .anmain{order:0;width:auto;max-width:none;margin:0}
+  .anside{order:0;margin:0;position:sticky;top:84px;width:auto;max-width:none}
+  .agal{aspect-ratio:2/1;background:#ececef}
+  .atrack{display:grid;grid-template-columns:1.66fr 1fr 1fr;grid-auto-rows:1fr;gap:8px;overflow:visible;height:100%;scroll-snap-type:none}
+  .atrack img{aspect-ratio:auto;width:100%;height:100%;border-radius:0;scroll-snap-align:none}
+  .atrack img:first-child{grid-column:1;grid-row:1 / span 2}
+  .atrack img:nth-child(2){grid-column:2;grid-row:1}
+  .atrack img:nth-child(3){grid-column:3;grid-row:1}
+  .atrack img:nth-child(4){grid-column:2;grid-row:2}
+  .atrack img:nth-child(5){grid-column:3;grid-row:2}
+  .atrack img:nth-child(n+6){display:none}
+  .athumbs{display:none}
+  .gnav{display:none}
+}
+@media(max-width:860px){.crumb,.anmain,.anside,.incx{order:0}}
+@media print{
+  header,.marq,.hsvc,.tnav,.crumb,.antbtns,.anacts,.anside,.dbar,.gnav,.athumbs,.others,.incx,footer{display:none!important}
+  body{background:#fff!important}
+  .an{display:block!important}
+  .an>.angrid{display:block!important}
+  .anmain{max-width:none!important;width:auto!important;margin:0!important}
+  .agal{aspect-ratio:auto!important}
+  .atrack{display:block!important;height:auto!important}
+  .atrack img:first-child{display:block!important;width:100%!important;max-height:340px;object-fit:cover}
+  .atrack img:not(:first-child){display:none!important}
+  .facts{display:flex!important}
+}
+</style>
 </head>
 <body>
 <div id="pgwipe" aria-hidden="true"><div class="pgcar"><img src="mark-revline.png" alt=""></div></div>
@@ -996,11 +1042,12 @@ function annonceHtml(c){const P=c.photos||[],g=c.garantie||INFO.garantie||12;
   const cBtns=cls=>(INFO.tel?'<a class="btn b-black '+cls+'" href="'+telLink()+'">'+ICON.tel+'Appeler</a>':'')+(INFO.whatsapp?'<a class="btn b-wa '+cls+'" href="'+waLink(c)+'" target="_blank" rel="noopener">'+ICON.wa+'WhatsApp</a>':'')+(INFO.email?'<a class="btn b-line '+cls+'" href="'+mailLink(c)+'">'+ICON.mail+'E-mail</a>':'');
   return '<div class="wrap an">'+
    '<nav class="crumb"><a href="#occasions">← Nos occasions</a><span>/</span><span>'+esc(c.marque||"")+'</span></nav>'+
-   '<div class="angrid"><div class="anmain">'+
+   '<div class="antop rv"><div class="anttl"><div class="badges"><span>Garantie '+g+' mois</span><span>Car-Pass</span><span>Contrôle technique</span></div><h1>'+esc(title(c))+'</h1>'+(c.moteur?'<p class="ansub">'+esc(c.moteur)+'</p>':'')+'</div><div class="antact"><div class="antprice">'+(c.prix?eur(c.prix):"Prix sur demande")+'</div><div class="antbtns">'+(INFO.email?'<a class="btn b-black" href="'+mailLink(c)+'">'+ICON.mail+'Contacter</a>':'')+(INFO.tel?'<a class="btn b-line" href="'+telLink()+'">'+ICON.tel+'Appeler</a>':'')+'</div></div></div>'+
     '<div class="agal">'+(P.length?'<div class="atrack" id="atrk">'+P.map((p,i)=>'<img src="'+p+'" data-lb="'+i+'" alt="'+esc(title(c))+' photo '+(i+1)+'"'+(i?' loading="lazy"':'')+'>').join("")+'</div>'+(P.length>1?'<button class="gnav p" data-ag="-1" aria-label="Photo précédente">‹</button><button class="gnav n" data-ag="1" aria-label="Photo suivante">›</button>':'')+'<div class="pchip"><small>Prix</small><b>'+eur(c.prix)+'</b></div><span class="gcount" id="agc">1 / '+P.length+'</span><button class="gfull" data-lb="0" aria-label="Plein écran">⤢</button>':'<div class="anop"><img src="mark-revline.png" alt=""><span>Photos bientôt disponibles</span></div><div class="pchip"><small>Prix</small><b>'+eur(c.prix)+'</b></div>')+'</div>'+
     (P.length>1?'<div class="athumbs" id="athb">'+P.map((p,i)=>'<img src="'+p+'" data-at="'+i+'" class="'+(i?"":"on")+'" alt="" loading="lazy">').join("")+'</div>':'')+
-    '<div class="anhead rv"><div class="badges"><span>Garantie '+g+' mois</span><span>Car-Pass</span><span>Contrôle technique</span></div><h1>'+esc(title(c))+'</h1>'+(c.moteur?'<p class="ansub">'+esc(c.moteur)+'</p>':'')+'</div>'+
     '<div class="facts rv">'+facts.map(f=>'<div class="fact">'+f[0]+'<small>'+f[1]+'</small><b>'+esc(f[2])+'</b></div>').join("")+'</div>'+
+    '<div class="anacts rv"><button class="anact" type="button" data-like aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.6 8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg><span>J\'aime</span></button><button class="anact" type="button" data-print><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg><span>Imprimer</span></button><button class="anact" type="button" data-share><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Partager</span></button></div>'+
+    '<div class="angrid"><div class="anmain">'+
     '<div class="ablock rv"><h2>Description</h2><p class="desc">'+esc(c.description||autoDesc(c)).replace(/\n/g,"<br>")+'</p></div>'+
     '<div class="ablock rv"><h2>Caractéristiques</h2><div class="techg">'+tech.map(r=>'<div><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join("")+'</div>'+(c.options&&c.options.length?'<details class="eqrow"><summary><span>Équipements et options</span><b>'+c.options.length+' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></b></summary><ul class="eql">'+c.options.map(o=>'<li>'+esc(o)+'</li>').join("")+'</ul></details>':'')+'</div>'+
     
@@ -1011,7 +1058,7 @@ function annonceHtml(c){const P=c.photos||[],g=c.garantie||INFO.garantie||12;
 function renderAnnonce(id){const c=CARS.find(x=>x.id===id);const box=$("#annonce");curCar=c||null;
   if(!c){box.innerHTML='<div class="wrap an"><div class="empty"><h3>'+(CARS.length||loaded?"Ce véhicule n'est plus en vente":"Chargement…")+'</h3>'+(CARS.length||loaded?'<p>Il vient peut-être d\'être vendu. Découvrez nos autres occasions.</p><div class="hacts"><a class="btn b-black" href="#occasions">Voir nos occasions</a></div>':'')+'</div></div>';return}
   document.title=title(c)+(c.annee?" "+c.annee:"")+" · "+(INFO.nom||"Revline Motor's");
-  box.innerHTML=annonceHtml(c);reveal();
+  box.innerHTML=annonceHtml(c);reveal();{const _lk=$("[data-like]");if(_lk&&localStorage.getItem("gc-like-"+c.id)==="1"){_lk.classList.add("on");_lk.setAttribute("aria-pressed","true")}}
   const trk=$("#atrk");if(trk){const n=(c.photos||[]).length,upd=()=>{const i=Math.round(trk.scrollLeft/trk.clientWidth);$("#agc").textContent=(i+1)+" / "+n;document.querySelectorAll("#athb img").forEach((t,k)=>{t.classList.toggle("on",k===i);if(k===i)t.scrollIntoView({block:"nearest",inline:"nearest"})})};trk.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true})}}
 $("#annonce").addEventListener("click",e=>{const g=e.target.closest("[data-ag]"),t=e.target.closest("[data-at]"),lb=e.target.closest("[data-lb]"),sh=e.target.closest("[data-share]"),cd=e.target.closest(".card"),trk=$("#atrk");
   if(cd){location.hash="v-"+cd.dataset.id;return}
@@ -1019,7 +1066,9 @@ $("#annonce").addEventListener("click",e=>{const g=e.target.closest("[data-ag]")
   if(g&&trk){trk.scrollBy({left:trk.clientWidth*Number(g.dataset.ag),behavior:"smooth"});return}
   if(t&&trk){trk.scrollTo({left:trk.clientWidth*Number(t.dataset.at),behavior:"smooth"});return}
   if(lb){const i=lb.dataset.lb==="0"&&trk?Math.round(trk.scrollLeft/trk.clientWidth):Number(lb.dataset.lb);openLb(i);return}
-  if(sh&&curCar){const url=location.href,tt=title(curCar)+" · "+eur(curCar.prix);if(navigator.share)navigator.share({title:tt,url}).catch(()=>{});else if(navigator.clipboard){navigator.clipboard.writeText(url);sh.lastChild.textContent="Lien copié ✓";setTimeout(()=>sh.lastChild.textContent="Partager l'annonce",2000)}}});
+  if(sh&&curCar){const url=location.href,tt=title(curCar)+" · "+eur(curCar.prix);if(navigator.share)navigator.share({title:tt,url}).catch(()=>{});else if(navigator.clipboard){navigator.clipboard.writeText(url);sh.lastChild.textContent="Lien copié ✓";setTimeout(()=>sh.lastChild.textContent="Partager",2000)}}
+  const lk=e.target.closest("[data-like]");if(lk&&curCar){const k="gc-like-"+curCar.id;const on=localStorage.getItem(k)==="1";try{on?localStorage.removeItem(k):localStorage.setItem(k,"1")}catch(_){}lk.classList.toggle("on",!on);lk.setAttribute("aria-pressed",String(!on));return}
+  const pr=e.target.closest("[data-print]");if(pr){window.print();return}});
 /* plein écran photos */
 function openLb(i){if(!curCar||!(curCar.photos||[]).length)return;lbI=i;const ov=$("#ov");ov.className="ov lb on";document.body.classList.add("lock");lbDraw()}
 function lbDraw(){const P=curCar.photos;$("#ov").innerHTML='<button class="dx" aria-label="Fermer">×</button><img class="lbimg" src="'+P[lbI]+'" alt=""><span class="gcount">'+(lbI+1)+' / '+P.length+'</span>'+(P.length>1?'<button class="gnav p" data-lg="-1" aria-label="Précédente">‹</button><button class="gnav n" data-lg="1" aria-label="Suivante">›</button>':'')}
