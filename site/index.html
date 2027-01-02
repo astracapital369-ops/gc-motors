@@ -743,18 +743,18 @@ body .hero .kick{font-size:10px;padding:5px 12px;letter-spacing:.14em;color:rgba
 .faqa{padding:0 24px 22px;color:#6a6a72;font-size:14.5px;line-height:1.6}
 @media(max-width:760px){.faqi summary{padding:16px 18px;font-size:14.5px}.faqa{padding:0 18px 18px}}
 /* Animations supplementaires */
-@keyframes riseIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes faqans{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-body.page-est .rpa.rpest .rpi,body.page-est .faqi{animation:riseIn .6s cubic-bezier(.22,.61,.36,1) both}
-body.page-est .rpa.rpest .rpi:nth-child(2){animation-delay:.12s}
-body.page-est .rpa.rpest .rpi:nth-child(3){animation-delay:.24s}
-body.page-est .faq .faqi:nth-of-type(2){animation-delay:.05s}
-body.page-est .faq .faqi:nth-of-type(3){animation-delay:.1s}
-body.page-est .faq .faqi:nth-of-type(4){animation-delay:.15s}
-body.page-est .faq .faqi:nth-of-type(5){animation-delay:.2s}
-body.page-est .faq .faqi:nth-of-type(6){animation-delay:.25s}
-body.page-est .faq .faqi:nth-of-type(7){animation-delay:.3s}
 .faqi[open] .faqa{animation:faqans .32s ease}
+/* reveal au scroll : stagger des cartes reprise et des questions FAQ */
+.rpa.rv .rpi{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.rpa.in .rpi{opacity:1;transform:none}
+.rpa.in .rpi:nth-child(2){transition-delay:.12s}
+.rpa.in .rpi:nth-child(3){transition-delay:.24s}
+.faq .faqi.rv{transition-delay:0s}
+.faq .faqi.rv:nth-of-type(odd){transition-delay:.06s}
+.estpills.rv.in span{animation:faqans .5s ease both}
+.estpills.rv.in span:nth-child(2){animation-delay:.1s}
+.estpills.rv.in span:nth-child(3){animation-delay:.2s}
 @media(hover:hover){
   .faqi{transition:box-shadow .2s,transform .2s,border-color .2s}
   .faqi:hover{transform:translateY(-2px);border-color:#d9d9e0;box-shadow:0 10px 26px rgba(18,19,26,.06)}
@@ -917,11 +917,11 @@ h1,h2,h3{font-weight:800}
   <div class="esth"><div class="wrap">
     <h1><span class="ul">Vendre mon véhicule</span></h1>
     <p>Obtenez une estimation de votre véhicule en 30 secondes. Nous le rachetons directement, en fonction de son état.</p>
-    <div class="estpills"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg>Estimation<br>gratuite</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Reprise<br>immédiate</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Enlèvement<br>chez vous</span></div>
+    <div class="estpills rv"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg>Estimation<br>gratuite</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Reprise<br>immédiate</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Enlèvement<br>chez vous</span></div>
   </div></div>
-  <div class="wrap"><div class="estcard" id="rpformE"></div>
-    <p class="estdv">Prix trop bas à votre goût ? Optez pour le <a href="#pourquoi" data-nav="services">dépôt-vente</a> et vendez votre véhicule au prix professionnel.</p></div>
-    <div class="rpa rpest"><div class="wrap">
+  <div class="wrap"><div class="estcard rv" id="rpformE"></div>
+    <p class="estdv rv">Prix trop bas à votre goût ? Optez pour le <a href="#pourquoi" data-nav="services">dépôt-vente</a> et vendez votre véhicule au prix professionnel.</p></div>
+    <div class="rpa rv rpest"><div class="wrap">
     <h2 class="rpt">Comment fonctionne la reprise&nbsp;?</h2>
     <div class="rpgrid" style="margin-top:34px">
       <div class="rpi"><span class="rpn">1</span><h3>Estimez votre voiture</h3><p>Renseignez la marque et le modèle de votre véhicule et répondez à quelques questions simples en moins de 2 minutes.</p></div>
@@ -932,13 +932,13 @@ h1,h2,h3{font-weight:800}
   <div class="wrap faq">
     <h2>Questions fréquentes</h2>
     <p class="faqsub">Les réponses aux questions les plus fréquentes sur la reprise de votre véhicule.</p>
-      <details class="faqi"><summary>Comment vendre ma voiture ?</summary><div class="faqa">Renseignez la marque et le modèle de votre véhicule, répondez à quelques questions et recevez une estimation. Nous convenons ensuite d'un rendez-vous pour finaliser la reprise.</div></details>
-      <details class="faqi"><summary>Reprenez-vous toutes les marques ?</summary><div class="faqa">Oui, nous étudions la reprise de tous les véhicules, quelle que soit la marque ou la motorisation.</div></details>
-      <details class="faqi"><summary>L'estimation en ligne est-elle gratuite et sans engagement ?</summary><div class="faqa">Oui, l'estimation est entièrement gratuite et ne vous engage à rien.</div></details>
-      <details class="faqi"><summary>Comment est calculée l'estimation de reprise ?</summary><div class="faqa">Elle se base sur les données du marché, le modèle, l'année, le kilométrage et l'état général de votre véhicule.</div></details>
-      <details class="faqi"><summary>Comment se déroule la reprise ?</summary><div class="faqa">Après l'estimation en ligne, nous fixons un rendez-vous pour expertiser le véhicule et confirmer l'offre de reprise.</div></details>
-      <details class="faqi"><summary>Quels documents apporter lors du rendez-vous ?</summary><div class="faqa">Le certificat d'immatriculation, le certificat de conformité (COC), le Car-Pass, le dernier contrôle technique valide, le carnet d'entretien, toutes les clés du véhicule et votre pièce d'identité. Apportez aussi les factures d'entretien ou de réparations éventuelles si vous en disposez.</div></details>
-      <details class="faqi"><summary>Comment se passe le paiement ?</summary><div class="faqa">Le paiement est effectué rapidement et de façon sécurisée une fois l'accord finalisé.</div></details>
+      <details class="faqi rv"><summary>Comment vendre ma voiture ?</summary><div class="faqa">Renseignez la marque et le modèle de votre véhicule, répondez à quelques questions et recevez une estimation. Nous convenons ensuite d'un rendez-vous pour finaliser la reprise.</div></details>
+      <details class="faqi rv"><summary>Reprenez-vous toutes les marques ?</summary><div class="faqa">Oui, nous étudions la reprise de tous les véhicules, quelle que soit la marque ou la motorisation.</div></details>
+      <details class="faqi rv"><summary>L'estimation en ligne est-elle gratuite et sans engagement ?</summary><div class="faqa">Oui, l'estimation est entièrement gratuite et ne vous engage à rien.</div></details>
+      <details class="faqi rv"><summary>Comment est calculée l'estimation de reprise ?</summary><div class="faqa">Elle se base sur les données du marché, le modèle, l'année, le kilométrage et l'état général de votre véhicule.</div></details>
+      <details class="faqi rv"><summary>Comment se déroule la reprise ?</summary><div class="faqa">Après l'estimation en ligne, nous fixons un rendez-vous pour expertiser le véhicule et confirmer l'offre de reprise.</div></details>
+      <details class="faqi rv"><summary>Quels documents apporter lors du rendez-vous ?</summary><div class="faqa">Le certificat d'immatriculation, le certificat de conformité (COC), le Car-Pass, le dernier contrôle technique valide, le carnet d'entretien, toutes les clés du véhicule et votre pièce d'identité. Apportez aussi les factures d'entretien ou de réparations éventuelles si vous en disposez.</div></details>
+      <details class="faqi rv"><summary>Comment se passe le paiement ?</summary><div class="faqa">Le paiement est effectué rapidement et de façon sécurisée une fois l'accord finalisé.</div></details>
   </div>
 </section>
 <section id="rdvpage" class="estp rdvp">
