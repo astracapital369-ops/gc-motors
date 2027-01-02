@@ -1078,8 +1078,6 @@ function autoDesc(c){const L=[];
   if(c.boite)L.push("Boîte "+c.boite.toLowerCase());
   if(/4x4|intégrale|quattro|4motion|xdrive|awd|4matic/i.test([c.modele,c.moteur].concat(c.options||[]).join(" ")))L.push("Transmission intégrale 4x4");
   L.push("");L.push("Véhicule soigné, fiable et bien équipé, préparé avec soin et prêt à prendre la route.");
-  const opts=(c.options||[]).filter(o=>!/^(ABS|Antidémarrage|Airbags frontaux|Kit anti-crevaison)$/i.test(o));
-  if(opts.length){L.push("");L.push("Équipements :");opts.slice(0,8).forEach(o=>L.push("• "+o));}
   L.push("");L.push("Véhicule garanti "+(c.garantie||INFO.garantie||12)+" mois – pièces et main-d'œuvre, avec contrôle technique « vente » et Car-Pass."+(c.entretien?" Carnet d'entretien suivi.":""));
   return L.join("\n").trim()}
 function annonceHtml(c){const P=c.photos||[],g=c.garantie||INFO.garantie||12;
