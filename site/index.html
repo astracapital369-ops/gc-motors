@@ -644,8 +644,8 @@ header.scrolled .hbar{height:58px}
 @keyframes pulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.7);opacity:0}}
 /* bandeau défilant */
 .marq{background:#000;color:#fff;border-top:1px solid #1c1c1e;overflow:hidden;white-space:nowrap;padding:12px 0}
-.marq div{display:inline-flex;gap:48px;animation:marq 28s linear infinite;padding-left:48px}
-.marq span{font-family:"Archivo Black",Inter,sans-serif;font-size:14px;letter-spacing:.18em;text-transform:uppercase;opacity:.85;display:inline-flex;align-items:center;gap:48px}
+.marq div{display:inline-flex;gap:48px;animation:marq 28s linear infinite;padding-left:48px;will-change:transform;transform:translateZ(0);backface-visibility:hidden}
+.marq span{font-family:"Archivo Black",Inter,sans-serif;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.92);display:inline-flex;align-items:center;gap:48px;-webkit-font-smoothing:antialiased}
 .marq span:after{content:"";width:6px;height:6px;border-radius:50%;background:#fff;opacity:.5}
 @media(min-width:861px){body .marq{padding:16px 0}body .marq div{display:flex;justify-content:center;gap:56px;animation:none;padding-left:0;width:100%}body .marq span{gap:56px;font-size:13px}body .marq span:nth-child(n+4){display:none}body .marq span:nth-child(3):after{display:none}}
 @media(min-width:861px) and (max-width:1200px){body .marq div{gap:28px}body .marq span{gap:28px;font-size:12px;letter-spacing:.12em}}@media(min-width:861px) and (max-width:960px){body .marq div,body .marq span{gap:20px}body .marq span{font-size:11px;letter-spacing:.1em}}
