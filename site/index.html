@@ -731,10 +731,13 @@ body .hero .kick{font-size:10px;padding:5px 12px;letter-spacing:.14em;color:rgba
 #contact .cgrid>.rv:first-child{text-align:left;justify-self:start}
 .cleft .clist{margin-top:18px}
 .csocial{text-align:left}
-.csocial .socs{display:flex;flex-direction:column;gap:12px;margin-top:18px}
-.soc{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid #2a2a2c;border-radius:14px;text-decoration:none;color:#fff;font-weight:600;transition:border-color .15s,background .15s,transform .2s}
+.csocial h2{font-size:clamp(20px,2.4vw,26px)}
+.csocial .socs{display:flex;flex-direction:row;flex-wrap:wrap;gap:14px;margin-top:18px}
+.soc{display:flex;align-items:center;justify-content:center;width:54px;height:54px;padding:0;border:1px solid #2a2a2c;border-radius:50%;text-decoration:none;color:#fff;transition:border-color .15s,background .15s,transform .2s}
+.soc span{display:none}
 .soc:hover{border-color:#fff;background:#0f0f10;transform:translateY(-3px)}
 .soc svg{width:24px;height:24px;flex:none}
+@media(min-width:861px){.csocial{text-align:right}.csocial .socs{justify-content:flex-end}}
 .soc.fb svg{color:#1877f2}
 .soc.ig svg{color:#e4405f}
 @media(min-width:861px){#contact .cgrid{grid-template-columns:1.1fr 1fr;align-items:start;text-align:left;justify-items:stretch}}
