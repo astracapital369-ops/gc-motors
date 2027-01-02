@@ -153,7 +153,7 @@ body.page-est .hero,body.page-est .marq,body.page-est #apercu,body.page-est #ser
 body:not(.page-occ) #voitures{display:none}
 /* why */
 .why{background:var(--soft)}
-.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.wgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
 .wi{background:#fff;border-radius:var(--r);padding:20px 18px;border:1px solid var(--line)}
 .wi .ic{width:40px;height:40px;border-radius:50%;background:transparent;color:var(--blue);border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
 .wi .ic svg{width:19px;height:19px}
@@ -620,6 +620,7 @@ header.scrolled .hbar{height:58px}
 .rv{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 .rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}.rv.d4{transition-delay:.32s}
+.d5{transition-delay:.40s}
 .card.pop{animation:cardin .7s cubic-bezier(.2,.7,.2,1) both}
 @keyframes cardin{from{opacity:0;transform:translateY(26px) scale(.98)}}
 /* boutons : reflet */
@@ -747,8 +748,9 @@ header.scrolled .hbar{height:58px}
   <div class="wgrid">
     <div class="wi rv" data-go="est" role="link" tabindex="0"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:none"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/></svg></div><h3>Achat</h3><span class="wk">Paiement immédiat</span><p>Vous nous vendez directement votre véhicule. Nous le rachetons après contrôle de son état, paiement immédiat.</p></div>
     <div class="wi rv" data-go="occ" role="link" tabindex="0"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v4h-2M3 13v4h2M3 13h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/></svg></div><h3>Vente</h3><span class="wk">Livraison sur demande</span><p>Des occasions sélectionnées, contrôlées et préparées. Livraison à domicile sur demande.</p></div>
-    <div class="wi rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/></svg></div><h3>Reprise</h3><span class="wk">Déduite de votre achat</span><p>Nous reprenons votre ancien véhicule lorsque vous achetez l'une de nos occasions : sa valeur en est déduite du prix d'achat.</p></div>
-    <div class="wi rv" data-go="rpa" role="link" tabindex="0"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><h3>Dépôt-vente</h3><span class="wk">Meilleur prix</span><p>Nous mettons en valeur et vendons votre véhicule pour vous, à un meilleur prix que pour une vente classique. Vous restez propriétaire jusqu'à la vente et nous touchons une commission une fois vendu.</p></div>
+    <div class="wi rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/></svg></div><h3>Reprise</h3><span class="wk">Lors de votre achat</span><p>Nous reprenons votre ancien véhicule lors de l'achat de l'une de nos occasions.</p></div>
+    <div class="wi rv" data-go="rpa" role="link" tabindex="0"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><h3>Dépôt-vente</h3><span class="wk">Meilleur prix</span><p>Nous mettons en valeur et vendons votre véhicule pour vous, à un meilleur prix que pour une vente classique. Vous restez propriétaire jusqu'à la vente.</p></div>
+    <div class="wi rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div><h3>Recherche personnalisée</h3><span class="wk">Sur mesure</span><p>Vous cherchez un véhicule précis ? Nous le trouvons pour vous selon vos critères : budget, modèle, motorisation, options, kilométrage.</p></div>
   </div>
   <div class="rpa rv">
     <div class="wrap">
